@@ -1,5 +1,6 @@
-"""Render the profile's Stock Ticker from the public GitHub contribution calendar."""
+"""Render the profile's Stock Ticker from public GitHub activity and statistics."""
 
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache
@@ -40,15 +41,21 @@ MONO = "DejaVuSansMono.ttf"
 MONO_BOLD = "DejaVuSansMono-Bold.ttf"
 
 PROJECTS = (
-    ("Vercuno", "Vercuno", "TS"),
-    ("Prumo", "prumo", "TS"),
-    ("Bloco", "notionREA", "TS"),
-    ("Zelo", "Zelo", "JS"),
+    ("Vercuno", "Vercuno", "VERC", "TS"),
+    ("Prumo", "prumo", "PRUM", "TS"),
+    ("Bloco", "notionREA", "BLOC", "TS"),
+    ("Zelo", "Zelo", "ZELO", "JS"),
+    ("Cifrio", "Cifrio", "CIFR", "TS"),
+    ("Portfólio", "Site-curriculo-", "SITE", "HTML"),
 )
+PROJECT_KEYS = tuple(f"repo{index}" for index in range(len(PROJECTS)))
 USER_QUERY = """
-query StockTicker($owner: String!, $from: DateTime!, $to: DateTime!) {
+query StockTicker(
+  $owner: String!, $from: DateTime!, $to: DateTime!, $since: GitTimestamp!, $until: GitTimestamp!
+) {
   user(login: $owner) {
-    avatarUrl(size: 192)
+    avatarUrl(size: 320)
+    followers { totalCount }
     contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         weeks { contributionDays { date contributionCount } }
@@ -57,23 +64,60 @@ query StockTicker($owner: String!, $from: DateTime!, $to: DateTime!) {
   }
 """
 REPO_QUERY = """
-  repo{index}: repository(owner: $owner, name: "{repo}") {{
+  {key}: repository(owner: $owner, name: "{repo}") {{
+    visibility
     stargazerCount
-    defaultBranchRef {{ target {{ ... on Commit {{ committedDate }} }} }}
+    defaultBranchRef {{
+      target {{ ... on Commit {{ history(first: 1, since: $since, until: $until) {{ totalCount }} }} }}
+    }}
   }}
 """
 QUERY = USER_QUERY + "".join(
-    REPO_QUERY.format(index=index, repo=repo)
-    for index, (_, repo, _) in enumerate(PROJECTS)
+    REPO_QUERY.format(key=key, repo=repo)
+    for key, (_, repo, _, _) in zip(PROJECT_KEYS, PROJECTS)
 ) + "}"
+REPOSITORIES_QUERY = """
+query StockTickerRepositories($owner: String!, $after: String) {
+  user(login: $owner) {
+    repositories(first: 100, after: $after, privacy: PUBLIC, ownerAffiliations: OWNER) {
+      totalCount
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        stargazerCount
+        isFork
+        languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
+          totalSize
+          edges { size node { name color } }
+        }
+      }
+    }
+  }
+}
+"""
 
 
 @dataclass(frozen=True)
 class Project:
     name: str
+    ticker: str
     symbol: str
     stars: int | None
-    active: bool
+    commits: int | None
+
+
+@dataclass(frozen=True)
+class Language:
+    name: str
+    color: str
+    share: float
+
+
+@dataclass(frozen=True)
+class Profile:
+    followers: int
+    repositories: int
+    stars: int
+    languages: tuple[Language, ...]
 
 
 @dataclass(frozen=True)
@@ -81,6 +125,7 @@ class Activity:
     day: date
     counts: dict[date, int]
     projects: tuple[Project, ...]
+    profile: Profile
 
     @property
     def start(self):
@@ -122,17 +167,10 @@ class Activity:
         return self.moving_total(self.day), self.moving_total(self.day - 28 * DAY)
 
 
-def get_activity(now, token):
-    day = now.date()
-    first_day = min(day.replace(month=1, day=1), day - (WINDOW + 29) * DAY)
-    variables = {
-        "owner": OWNER,
-        "from": datetime.combine(first_day, time.min, timezone.utc).isoformat(),
-        "to": now.astimezone(timezone.utc).isoformat(),
-    }
+def github_graphql(query, variables, token):
     request = Request(
         "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": variables}).encode("utf-8"),
+        data=json.dumps({"query": query, "variables": variables}).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
@@ -141,11 +179,64 @@ def get_activity(now, token):
     )
     with urlopen(request, timeout=30) as response:
         payload = json.load(response)
-    data = payload.get("data") or {}
+    errors = []
+    for error in payload.get("errors", []):
+        path = error.get("path") or []
+        if error.get("type") == "NOT_FOUND" and len(path) == 1 and path[0] in PROJECT_KEYS:
+            continue
+        errors.append(error["message"])
+    if errors:
+        raise RuntimeError("Erro na consulta ao GitHub: " + " ".join(errors))
+    return payload["data"]
+
+
+def get_profile(followers, token):
+    cursor = None
+    stars = total_size = 0
+    sizes = Counter()
+    colors = {}
+    while True:
+        data = github_graphql(REPOSITORIES_QUERY, {"owner": OWNER, "after": cursor}, token)
+        repos = data["user"]["repositories"]
+        for repo in repos["nodes"]:
+            stars += repo["stargazerCount"]
+            if repo["isFork"] or not repo["languages"]:
+                continue
+            total_size += repo["languages"]["totalSize"]
+            for edge in repo["languages"]["edges"]:
+                language = edge["node"]
+                name = language["name"]
+                sizes[name] += edge["size"]
+                colors[name] = language["color"] or MUTED
+
+        page = repos["pageInfo"]
+        if not page["hasNextPage"]:
+            break
+        cursor = page["endCursor"]
+
+    languages = tuple(
+        Language(name, colors[name], size / total_size)
+        for name, size in sizes.most_common(5)
+        if size
+    )
+    return Profile(followers, repos["totalCount"], stars, languages)
+
+
+def get_activity(now, token):
+    day = now.date()
+    first_day = min(day.replace(month=1, day=1), day - (WINDOW + 29) * DAY)
+    until = now.astimezone(timezone.utc).isoformat()
+    variables = {
+        "owner": OWNER,
+        "from": datetime.combine(first_day, time.min, timezone.utc).isoformat(),
+        "to": until,
+        "since": (now - 30 * DAY).astimezone(timezone.utc).isoformat(),
+        "until": until,
+    }
+    data = github_graphql(QUERY, variables, token)
     user = data.get("user")
     if not user or not user.get("contributionsCollection"):
-        messages = [error["message"] for error in payload.get("errors", [])]
-        raise RuntimeError("O GitHub não retornou o calendário de contribuições. " + " ".join(messages))
+        raise RuntimeError("O GitHub não retornou o calendário de contribuições.")
 
     calendar = user["contributionsCollection"]["contributionCalendar"]
     counts = {
@@ -159,15 +250,16 @@ def get_activity(now, token):
     counts.setdefault(day, 0)
 
     projects = []
-    for index, (label, _, symbol) in enumerate(PROJECTS):
-        repo = data.get(f"repo{index}")
-        head = (repo.get("defaultBranchRef") or {}).get("target") if repo else None
-        committed_at = (head or {}).get("committedDate")
-        recent = False
-        if committed_at:
-            commit_time = datetime.fromisoformat(committed_at)
-            recent = now - 30 * DAY <= commit_time <= now
-        projects.append(Project(label, symbol, repo["stargazerCount"] if repo else None, recent))
+    for key, (label, _, ticker_symbol, symbol) in zip(PROJECT_KEYS, PROJECTS):
+        repo = data.get(key)
+        if not repo or repo["visibility"] != "PUBLIC":
+            projects.append(Project(label, ticker_symbol, symbol, None, None))
+            continue
+        branch = repo["defaultBranchRef"]
+        commits = branch["target"]["history"]["totalCount"] if branch else 0
+        projects.append(Project(label, ticker_symbol, symbol, repo["stargazerCount"], commits))
+
+    profile = get_profile(user["followers"]["totalCount"], token)
 
     avatar_url = user["avatarUrl"]
     url = urlsplit(avatar_url)
@@ -175,9 +267,9 @@ def get_activity(now, token):
         raise RuntimeError("O GitHub retornou um endereço de avatar inesperado.")
     with urlopen(avatar_url, timeout=15) as response:
         encoded_avatar = response.read()
-    with Image.open(BytesIO(encoded_avatar)) as profile:
-        avatar = profile.convert("RGB")
-    return Activity(day, counts, tuple(projects)), avatar
+    with Image.open(BytesIO(encoded_avatar)) as image:
+        avatar = image.convert("RGB")
+    return Activity(day, counts, tuple(projects), profile), avatar
 
 
 @lru_cache
@@ -250,9 +342,14 @@ def card(width, height, title, mobile):
 
 
 def tech_mark(panel, x, y, symbol, size):
-    tile, ink = ("#3278BE", "#F2F7FF") if symbol == "TS" else ("#F2DE5E", "#18202A")
+    tile, ink = {
+        "TS": ("#3278BE", "#F2F7FF"),
+        "JS": ("#F2DE5E", "#18202A"),
+        "HTML": ("#E7552C", "#FFFFFF"),
+    }[symbol]
     panel.rect((x, y, x + size, y + size), tile, radius=3)
-    panel.text(x + size / 2, y + size / 2, symbol, MONO_BOLD, round(size * 0.57), ink, "mm")
+    text_size = 0.39 if symbol == "HTML" else 0.57
+    panel.text(x + size / 2, y + size / 2, symbol, MONO_BOLD, round(size * text_size), ink, "mm")
 
 
 def ticker(activity, portrait, mobile, directory):
@@ -319,7 +416,7 @@ def ticker(activity, portrait, mobile, directory):
     tape_top = height - 50
     panel.rect((margin, tape_top, right, height - 10), "#171F27", radius=3)
     unit = (right - margin) / 4
-    for index, project in enumerate(activity.projects):
+    for index, project in enumerate(activity.projects[:4]):
         x = margin + index * unit + 12
         tech_mark(panel, x, tape_top + 11, project.symbol, 18)
         panel.text(x + 27, tape_top + 14, project.name.upper(), MONO_BOLD, 16)
@@ -327,9 +424,80 @@ def ticker(activity, portrait, mobile, directory):
             panel.star(x + 124, tape_top + 13, 14)
             stars = "–" if project.stars is None else str(project.stars)
             panel.text(x + 143, tape_top + 14, stars, MONO_BOLD, 15)
-            status = "▲" if project.active else "■"
-            panel.text(x + 177, tape_top + 14, status, MONO_BOLD, 15, GREEN if project.active else MUTED)
+            status = "▲" if project.commits else "■"
+            panel.text(x + 177, tape_top + 14, status, MONO_BOLD, 15, GREEN if project.commits else MUTED)
     panel.save(directory / asset_name("painel", mobile))
+
+
+def profile_labels(profile):
+    return (
+        f"{profile.followers} seguidor{'es' if profile.followers != 1 else ''}",
+        f"{profile.repositories} repositório{'s públicos' if profile.repositories != 1 else ' público'}",
+        f"{profile.stars} estrela{'s' if profile.stars != 1 else ''}",
+    )
+
+
+def profile_card(profile, avatar, mobile, directory):
+    width, height = (640, 251) if mobile else (1000, 261)
+    panel, inset, header = card(width, height, "PERFIL", mobile)
+    portrait_size = 98 if mobile else 145
+    panel.avatar(width - inset - portrait_size, 76 if mobile else 66, avatar, portrait_size)
+    panel.text(inset, header + 27, "Rafael Arcanjo", HEAVY, 30 if mobile else 33)
+    stats = " · ".join(profile_labels(profile))
+    if mobile:
+        panel.text(inset, 131, "Desenvolvedor web e mobile", REGULAR, 20)
+        panel.text(inset, 160, "TypeScript · React · React Native", REGULAR, 17, MUTED)
+        panel.text(inset, 200, "Recife, PE", MONO, 15, MUTED)
+        panel.text(inset, 222, stats, MONO, 15, MUTED)
+    else:
+        panel.text(inset, 145, "Desenvolvedor web e mobile · TypeScript, React e React Native.", REGULAR, 19)
+        panel.text(inset, 207, f"Recife, PE · {stats}", MONO, 15, MUTED)
+    panel.save(directory / asset_name("perfil", mobile))
+
+
+def projects_card(projects, mobile, directory):
+    width = 640 if mobile else 1000
+    panel, inset, header = card(width, 429, "CARTEIRA DE PROJETOS", mobile)
+    name_x = 133 if mobile else 170
+    commits_x = 395 if mobile else 743
+    stars_x = 470 if mobile else 864
+    for index, project in enumerate(projects):
+        y = header + (45 if mobile else 46) + index * 52
+        panel.text(inset, y, project.ticker, MONO_BOLD, 15, anchor="lm")
+        tech_mark(panel, name_x - 30, y - 10, project.symbol, 20)
+        panel.text(name_x, y, project.name, REGULAR, 18 if mobile else 17, MUTED, "lm")
+        if project.commits is None:
+            status, color = "sem dados", MUTED
+        else:
+            panel.text(commits_x, y, f"vol {project.commits}", MONO, 15, MUTED, "rm")
+            panel.text(stars_x, y, f"★ {project.stars}", MONO_BOLD, 15, anchor="rm")
+            status, color = ("▲ ativo", GREEN) if project.commits else ("▼ quieto", RED)
+        panel.text(width - inset, y, status, MONO_BOLD, 15, color, "rm")
+        if index < len(projects) - 1:
+            panel.line((inset, y + 27, width - inset, y + 27), DIVIDER)
+    panel.save(directory / asset_name("carteira", mobile))
+
+
+def languages_card(languages, mobile, directory):
+    width = 640 if mobile else 1000
+    panel, inset, header = card(width, 327, "ALOCAÇÃO POR LINGUAGEM", mobile)
+    start, end = (218, 536) if mobile else (259, 874)
+    if not languages:
+        panel.text(inset, header + 36, "Nenhuma linguagem detectada.", REGULAR, 19, MUTED)
+    for index, language in enumerate(languages):
+        y = header + 44 + index * (43 if mobile else 40)
+        color = "#AB8EC4" if language.name == "CSS" else language.color
+        panel.rect((inset, y - 12, inset + 24, y + 12), color, radius=5)
+        label_x = inset + 36
+        max_width = start - label_x - 10
+        text_width = panel.draw.textlength(language.name, font=font(HEAVY, 18)) / SCALE
+        size = min(18, int(18 * max_width / text_width))
+        panel.text(label_x, y, language.name, HEAVY, size, anchor="lm")
+        panel.rect((start, y - 9, end, y + 9), "#393F4A", radius=9)
+        fill = max(1, (end - start) * language.share / languages[0].share)
+        panel.rect((start, y - 9, start + fill, y + 9), color, radius=min(9, fill / 2))
+        panel.text(width - inset, y, f"{language.share:.0%}", MONO, 15, MUTED, "rm")
+    panel.save(directory / asset_name("linguagens", mobile))
 
 
 def days_label(count):
@@ -390,12 +558,39 @@ def user_facing_readme(readme, activity):
         f"Sequência atual de {days_label(current_streak)}, melhor sequência de {days_label(longest)} no período "
         f"e {year} contribuições no ano. Dados até {activity.day:%d/%m/%Y}."
     )
-    return update_alt(update_alt(readme, "painel", hero_alt), "volume", heatmap_alt)
+    profile_alt = (
+        "Perfil de Rafael Arcanjo, desenvolvedor web e mobile de Recife, PE. "
+        + ", ".join(profile_labels(activity.profile)) + "."
+    )
+    projects_alt = "Carteira de projetos. Commits na branch principal nos últimos 30 dias. " + "; ".join(
+        f"{project.name}: {project.commits} commits e {project.stars} estrelas"
+        if project.commits is not None else f"{project.name}: dados indisponíveis"
+        for project in activity.projects
+    ) + "."
+    languages_alt = "Nenhuma linguagem detectada nos repositórios públicos."
+    if activity.profile.languages:
+        breakdown = ", ".join(
+            f"{language.name} " + f"{language.share:.2%}".replace(".", ",")
+            for language in activity.profile.languages
+        )
+        languages_alt = f"Linguagens nos repositórios públicos (sem forks). {breakdown}."
+    for name, description in (
+        ("painel", hero_alt),
+        ("perfil", profile_alt),
+        ("carteira", projects_alt),
+        ("linguagens", languages_alt),
+        ("volume", heatmap_alt),
+    ):
+        readme = update_alt(readme, name, description)
+    return readme
 
 
 def render(activity, avatar, directory):
     for mobile in (False, True):
         ticker(activity, avatar, mobile, directory)
+        profile_card(activity.profile, avatar, mobile, directory)
+        projects_card(activity.projects, mobile, directory)
+        languages_card(activity.profile.languages, mobile, directory)
         volume(activity, mobile, directory)
 
 

@@ -9,6 +9,7 @@ on:
     paths:
       - '.github/workflows/stock-ticker.yml'
       - 'scripts/update_stock_ticker.py'
+      - 'README.md'
 
 concurrency:
   group: profile-stock-ticker
@@ -34,7 +35,7 @@ jobs:
           fi
           python -m pip install --disable-pip-version-check --only-binary=:all: Pillow==13.0.0
 
-      - name: Regenerar e publicar o gráfico e o mapa
+      - name: Regenerar e publicar os cartões do perfil
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
@@ -45,7 +46,7 @@ jobs:
             git fetch --no-tags origin main
             git switch --detach FETCH_HEAD
             python scripts/update_stock_ticker.py
-            git add -- README.md assets/stock-ticker/{painel,mobile,volume,volume-mobile}.webp
+            git add -- README.md assets/stock-ticker/
 
             if git diff --cached --quiet; then
               echo 'O painel já está atualizado.'
