@@ -1,7 +1,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/mobile.webp">
-    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 60,30 para 201 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 71. Dados até 04/12/2026." src="./assets/stock-ticker/painel.webp">
+    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 59,10 para 197 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 71. Dados até 05/12/2026." src="./assets/stock-ticker/painel.webp">
   </picture>
 </p>
 
@@ -28,14 +28,14 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/linguagens-mobile.webp">
-    <img width="100%" alt="Linguagens nos repositórios públicos (sem forks). TypeScript 64,56%, JavaScript 14,15%, Rust 9,85%, CSS 3,61%, Swift 2,44%." src="./assets/stock-ticker/linguagens.webp">
+    <img width="100%" alt="Linguagens nos repositórios públicos (sem forks). TypeScript 64,53%, JavaScript 14,19%, Rust 9,84%, CSS 3,61%, Swift 2,44%." src="./assets/stock-ticker/linguagens.webp">
   </picture>
 </p>
 
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/volume-mobile.webp">
-    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 4 dias, melhor sequência de 7 dias no período e 513 contribuições no ano. Dados até 04/12/2026." src="./assets/stock-ticker/volume.webp">
+    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 4 dias, melhor sequência de 7 dias no período e 518 contribuições no ano. Dados até 05/12/2026." src="./assets/stock-ticker/volume.webp">
   </picture>
 </p>
 
