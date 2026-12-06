@@ -1,7 +1,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/mobile.webp">
-    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 59,10 para 197 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 71. Dados até 05/12/2026." src="./assets/stock-ticker/painel.webp">
+    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 58,50 para 195 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 71. Dados até 06/12/2026." src="./assets/stock-ticker/painel.webp">
   </picture>
 </p>
 
@@ -19,7 +19,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/carteira-mobile.webp">
-    <img width="100%" alt="Carteira de projetos. Commits na branch principal nos últimos 30 dias. Vercuno: 16 commits e 0 estrelas; Prumo: 19 commits e 0 estrelas; Bloco: 0 commits e 0 estrelas; Zelo: 13 commits e 0 estrelas; Cifrio: 0 commits e 0 estrelas; Portfólio: 11 commits e 0 estrelas." src="./assets/stock-ticker/carteira.webp">
+    <img width="100%" alt="Carteira de projetos. Commits na branch principal nos últimos 30 dias. Vercuno: 16 commits e 0 estrelas; Prumo: 11 commits e 0 estrelas; Bloco: 0 commits e 0 estrelas; Zelo: 13 commits e 0 estrelas; Cifrio: 0 commits e 0 estrelas; Portfólio: 11 commits e 0 estrelas." src="./assets/stock-ticker/carteira.webp">
   </picture>
 </p>
 
@@ -35,7 +35,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/volume-mobile.webp">
-    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 4 dias, melhor sequência de 7 dias no período e 518 contribuições no ano. Dados até 05/12/2026." src="./assets/stock-ticker/volume.webp">
+    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 0 dias, melhor sequência de 7 dias no período e 518 contribuições no ano. Dados até 06/12/2026." src="./assets/stock-ticker/volume.webp">
   </picture>
 </p>
 
