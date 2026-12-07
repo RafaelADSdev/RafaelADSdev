@@ -1,7 +1,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/mobile.webp">
-    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 58,50 para 195 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 71. Dados até 06/12/2026." src="./assets/stock-ticker/painel.webp">
+    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 58,50 para 195 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 75. Dados até 07/12/2026." src="./assets/stock-ticker/painel.webp">
   </picture>
 </p>
 
@@ -10,7 +10,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/perfil-mobile.webp">
-    <img width="100%" alt="Perfil de Rafael Arcanjo, desenvolvedor web e mobile de Recife, PE. 22 seguidores, 43 repositórios públicos, 0 estrelas." src="./assets/stock-ticker/perfil.webp">
+    <img width="100%" alt="Perfil de Rafael Arcanjo, desenvolvedor web e mobile de Recife, PE. 23 seguidores, 43 repositórios públicos, 0 estrelas." src="./assets/stock-ticker/perfil.webp">
   </picture>
 </p>
 
@@ -35,7 +35,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/volume-mobile.webp">
-    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 0 dias, melhor sequência de 7 dias no período e 518 contribuições no ano. Dados até 06/12/2026." src="./assets/stock-ticker/volume.webp">
+    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 0 dias, melhor sequência de 7 dias no período e 518 contribuições no ano. Dados até 07/12/2026." src="./assets/stock-ticker/volume.webp">
   </picture>
 </p>
 
