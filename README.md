@@ -1,7 +1,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/mobile.svg">
-    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 59,40 para 198 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 75. Dados até 07/12/2026." src="./assets/stock-ticker/painel.svg">
+    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 59,70 para 199 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 75. Dados até 07/12/2026." src="./assets/stock-ticker/painel.svg">
   </picture>
 </p>
 
@@ -35,7 +35,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/volume-mobile.svg">
-    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 1 dia, melhor sequência de 7 dias no período e 521 contribuições no ano. Dados até 07/12/2026." src="./assets/stock-ticker/volume.svg">
+    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 1 dia, melhor sequência de 7 dias no período e 522 contribuições no ano. Dados até 07/12/2026." src="./assets/stock-ticker/volume.svg">
   </picture>
 </p>
 
