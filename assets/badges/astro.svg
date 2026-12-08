@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="87" height="30" viewBox="0 0 87 30" fill="none"><style>.sans{font-family:'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}.mono{font-family:'Geist Mono', 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}</style><defs>
+  <linearGradient id="bd10-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#131720"/>
+    <stop offset="52%" stop-color="#0D1017"/>
+    <stop offset="100%" stop-color="#0A0D13"/>
+  </linearGradient>
+  <radialGradient id="bd10-glow1" cx="18%" cy="50%" r="58%">
+    <stop offset="0%" stop-color="#FF7E33" stop-opacity="0.24"/>
+    <stop offset="62%" stop-color="#FF7E33" stop-opacity="0.060"/>
+    <stop offset="100%" stop-color="#FF7E33" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="bd10-glow2" cx="85%" cy="50%" r="52%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.013"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bd10-sheen" x1="0%" y1="0%" x2="45%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.125"/>
+    <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.032"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.004"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.042"/>
+  </linearGradient>
+  <linearGradient id="bd10-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+    <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.17"/>
+    <stop offset="54%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="82%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.36"/>
+  </linearGradient>
+  <linearGradient id="bd10-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.135"/>
+    <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.045"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+  </linearGradient>
+  <linearGradient id="bd10-pill-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.56"/>
+    <stop offset="36%" stop-color="#FFFFFF" stop-opacity="0.13"/>
+    <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+  </linearGradient>
+  <linearGradient id="bd10-mint-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#66EA87" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#30D158" stop-opacity="0.11"/>
+    <stop offset="100%" stop-color="#30D158" stop-opacity="0.16"/>
+  </linearGradient>
+  <linearGradient id="bd10-mint-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BBF7D0" stop-opacity="0.62"/>
+    <stop offset="42%" stop-color="#30D158" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#86EFAC" stop-opacity="0.38"/>
+  </linearGradient>
+  <linearGradient id="bd10-azure-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#7CC4FF" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#0A84FF" stop-opacity="0.10"/>
+    <stop offset="100%" stop-color="#0A84FF" stop-opacity="0.15"/>
+  </linearGradient>
+  <linearGradient id="bd10-azure-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.58"/>
+    <stop offset="45%" stop-color="#0A84FF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.34"/>
+  </linearGradient>
+  <linearGradient id="bd10-wordmark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#E2E8F0"/>
+    <stop offset="100%" stop-color="#F8FAFC"/>
+  </linearGradient>
+  <linearGradient id="bd10-top-glint" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="85%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+</defs><rect x="0.5" y="0.5" width="86" height="29" rx="15.5" fill="#05070B" fill-opacity="0.75"/><rect x="1" y="1" width="85" height="28" rx="15" fill="url(#bd10-bg)"/><rect x="1" y="1" width="85" height="28" rx="15" fill="url(#bd10-glow1)"/><rect x="1" y="1" width="85" height="28" rx="15" fill="url(#bd10-glow2)"/><rect x="1" y="1" width="85" height="28" rx="15" fill="url(#bd10-sheen)"/><rect x="1" y="1" width="85" height="28" rx="15" stroke="url(#bd10-rim)" stroke-width="1.15"/><line x1="21" y1="1.6" x2="66" y2="1.6" stroke="url(#bd10-top-glint)" stroke-width="1"/><circle cx="17" cy="15.0" r="10.2" fill="#FF7E33" fill-opacity="0.16" stroke="url(#bd10-pill-rim)" stroke-width="0.85"/><g transform="translate(10.20,8.20) scale(0.5667)"><path d="M8.358 20.162c-1.186-1.07-1.532-3.316-1.038-4.944.856 1.026 2.043 1.352 3.272 1.535 1.897.283 3.76.177 5.522-.678.202-.098.388-.229.608-.36.166.473.209.95.151 1.437-.14 1.185-.738 2.1-1.688 2.794-.38.277-.782.525-1.175.787-1.205.804-1.531 1.747-1.078 3.119l.044.148a3.158 3.158 0 0 1-1.407-1.188 3.31 3.31 0 0 1-.544-1.815c-.004-.32-.004-.642-.048-.958-.106-.769-.472-1.113-1.161-1.133-.707-.02-1.267.411-1.415 1.09-.012.053-.028.104-.045.165h.002zm-5.961-4.445s3.24-1.575 6.49-1.575l2.451-7.565c.092-.366.36-.614.662-.614.302 0 .57.248.662.614l2.45 7.565c3.85 0 6.491 1.575 6.491 1.575L16.088.727C15.93.285 15.663 0 15.303 0H8.697c-.36 0-.615.285-.784.727l-5.516 14.99z" fill="#FF7E33"/></g><text x="33.5" y="19.3" class="sans" font-size="12.5" font-weight="580" letter-spacing="-0.01em" fill="#FAFAFA">Astro</text></svg>

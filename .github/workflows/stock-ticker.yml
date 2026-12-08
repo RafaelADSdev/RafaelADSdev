@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/stock-ticker.yml'
+      - 'scripts/generate_badges.py'
+      - 'scripts/liquid_glass_icons.py'
       - 'scripts/update_stock_ticker.py'
       - 'README.md'
 
@@ -27,12 +29,8 @@ jobs:
         with:
           ref: main
 
-      - name: Instalar fontes e Pillow
+      - name: Instalar Pillow
         run: |
-          if [ ! -r /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf ]; then
-            sudo apt-get update
-            sudo apt-get install -y fonts-dejavu-core
-          fi
           python -m pip install --disable-pip-version-check --only-binary=:all: Pillow==13.0.0
 
       - name: Regenerar e publicar os cartões do perfil
@@ -45,8 +43,9 @@ jobs:
           for tentativa in 1 2 3; do
             git fetch --no-tags origin main
             git switch --detach FETCH_HEAD
+            python scripts/generate_badges.py
             python scripts/update_stock_ticker.py
-            git add -- README.md assets/stock-ticker/
+            git add -- README.md assets/badges/ assets/stock-ticker/
 
             if git diff --cached --quiet; then
               echo 'O painel já está atualizado.'

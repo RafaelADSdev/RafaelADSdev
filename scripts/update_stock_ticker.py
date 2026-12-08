@@ -1,9 +1,9 @@
-"""Render the profile's Stock Ticker from public GitHub activity and statistics."""
+"""Render the profile's Stock Ticker in Glisse Liquid Glass SVG from public GitHub activity."""
 
+import base64
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone
-from functools import lru_cache
 from html import escape
 from io import BytesIO
 import json
@@ -14,31 +14,40 @@ import re
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from PIL import Image, ImageColor, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageOps
+
+from liquid_glass_icons import (
+    AZURE,
+    CORAL,
+    CORAL_BRIGHT,
+    FG,
+    GOLD,
+    LANGUAGE_STYLE,
+    MINT,
+    MINT_BRIGHT,
+    MUTED,
+    SECONDARY,
+    SUBTLE,
+    SYMBOL_STYLE,
+    base_style,
+    glass_card_header,
+    glass_defs,
+    glass_icon_tile,
+    glass_pill,
+    glass_window_shell,
+    render_icon,
+)
 
 
 DAY = timedelta(days=1)
 WINDOW = 26 * 7
-SCALE = 2
 OWNER = "RafaelADSdev"
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "assets" / "stock-ticker"
 ZONA = "America/Sao_Paulo"
 MONTHS = ("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
-FONT_DIR = Path(os.environ.get("STOCK_TICKER_FONT_DIR", "/usr/share/fonts/truetype/dejavu"))
-
-FOREGROUND = "#EBF3FA"
-MUTED = "#A0AAB5"
-GREEN = "#43BF5A"
-RED = "#F95652"
-BORDER = "#252D37"
-DIVIDER = "#262E37"
-REGULAR = "DejaVuSans.ttf"
-HEAVY = "DejaVuSans-Bold.ttf"
-MONO = "DejaVuSansMono.ttf"
-MONO_BOLD = "DejaVuSansMono-Bold.ttf"
 
 PROJECTS = (
     ("Vercuno", "Vercuno", "VERC", "TS"),
@@ -49,6 +58,14 @@ PROJECTS = (
     ("Portfólio", "Site-curriculo-", "SITE", "HTML"),
 )
 PROJECT_KEYS = tuple(f"repo{index}" for index in range(len(PROJECTS)))
+
+LINK_BUTTONS = (
+    ("link-portfolio.svg", "Portfólio", "portfolio", MINT, 128),
+    ("link-linkedin.svg", "LinkedIn", "linkedin", "#38BDF8", 124),
+    ("link-projetos.svg", "Projetos", "github", "#F1F5F9", 122),
+    ("link-steam.svg", "Steam", "steam", "#60A5FA", 108),
+)
+
 USER_QUERY = """
 query StockTicker(
   $owner: String!, $from: DateTime!, $to: DateTime!, $since: GitTimestamp!, $until: GitTimestamp!
@@ -222,6 +239,16 @@ def get_profile(followers, token):
     return Profile(followers, repos["totalCount"], stars, languages)
 
 
+def encode_avatar_data_uri(raw_bytes: bytes) -> str:
+    """Deterministically resize avatar to 192x192 JPEG data URI for universal SVG <img> support."""
+    with Image.open(BytesIO(raw_bytes)) as img:
+        rgb = ImageOps.fit(img.convert("RGB"), (192, 192), method=Image.Resampling.LANCZOS)
+        buf = BytesIO()
+        rgb.save(buf, format="JPEG", quality=92, subsampling=0)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{b64}"
+
+
 def get_activity(now, token):
     day = now.date()
     first_day = min(day.replace(month=1, day=1), day - (WINDOW + 29) * DAY)
@@ -267,169 +294,318 @@ def get_activity(now, token):
         raise RuntimeError("O GitHub retornou um endereço de avatar inesperado.")
     with urlopen(avatar_url, timeout=15) as response:
         encoded_avatar = response.read()
-    with Image.open(BytesIO(encoded_avatar)) as image:
-        avatar = image.convert("RGB")
-    return Activity(day, counts, tuple(projects), profile), avatar
-
-
-@lru_cache
-def font(name, size):
-    return ImageFont.truetype(str(FONT_DIR / name), size * SCALE)
-
-
-class Canvas:
-    def __init__(self, width, height):
-        self.width = width
-        self.height = height
-        self.image = Image.new("RGBA", (width * SCALE, height * SCALE))
-        self.draw = ImageDraw.Draw(self.image)
-
-    @staticmethod
-    def grid(*points):
-        return tuple(round(point * SCALE) for point in points)
-
-    def rect(self, points, fill, radius=0, outline=None):
-        bounds = self.grid(*points)
-        if radius > 0:
-            self.draw.rounded_rectangle(bounds, radius=radius * SCALE, fill=fill, outline=outline, width=SCALE)
-        else:
-            self.draw.rectangle(bounds, fill=fill, outline=outline, width=SCALE)
-
-    def line(self, points, color, weight=1):
-        self.draw.line(self.grid(*points), fill=color, width=round(weight * SCALE))
-
-    def text(self, x, y, value, face, size, color=FOREGROUND, anchor="lt"):
-        self.draw.text(self.grid(x, y), value, font=font(face, size), fill=color, anchor=anchor)
-
-    def circle(self, points, fill):
-        self.draw.ellipse(self.grid(*points), fill=fill)
-
-    def star(self, x, y, size, color=FOREGROUND):
-        center_x, center_y = x + size / 2, y + size / 2
-        points = []
-        for index in range(10):
-            angle = index * math.pi / 5 - math.pi / 2
-            radius = size * (0.5 if index % 2 == 0 else 0.22)
-            points.append(self.grid(center_x + radius * math.cos(angle), center_y + radius * math.sin(angle)))
-        self.draw.polygon(points, fill=color)
-
-    def avatar(self, x, y, portrait, size, rim=3):
-        self.circle((x, y, x + size, y + size), GREEN)
-        diameter = (size - 2 * rim) * SCALE
-        face = ImageOps.fit(portrait, (diameter, diameter), method=Image.Resampling.LANCZOS)
-        mask = Image.new("L", (diameter, diameter))
-        ImageDraw.Draw(mask).ellipse((0, 0, diameter - 1, diameter - 1), fill=255)
-        self.image.paste(face, self.grid(x + rim, y + rim), mask)
-
-    def save(self, path):
-        self.image.save(path, "WEBP", quality=91, method=5)
+    avatar_uri = encode_avatar_data_uri(encoded_avatar)
+    return Activity(day, counts, tuple(projects), profile), avatar_uri
 
 
 def asset_name(section, mobile):
     if section == "painel":
-        return "mobile.webp" if mobile else "painel.webp"
-    return f"{section}-mobile.webp" if mobile else f"{section}.webp"
+        return "mobile.svg" if mobile else "painel.svg"
+    return f"{section}-mobile.svg" if mobile else f"{section}.svg"
 
 
-def card(width, height, title, mobile):
-    panel = Canvas(width, height)
-    panel.rect((1, 1, width - 1, height - 1), "#0F141A", radius=14, outline=BORDER)
-    inset = 27 if mobile else 39
-    header = 59 if mobile else 71
-    panel.text(inset, header / 2 + 5, "▲ " + title, MONO_BOLD, 17 if mobile else 15, GREEN, "lm")
-    panel.line((1, header, width - 1, header), DIVIDER)
-    return panel, inset, header
+def svg_doc(width: int, height: int, body: str) -> str:
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" fill="none">'
+        f"{base_style()}{body}</svg>\n"
+    )
 
 
-def tech_mark(panel, x, y, symbol, size):
-    tile, ink = {
-        "TS": ("#3278BE", "#F2F7FF"),
-        "JS": ("#F2DE5E", "#18202A"),
-        "HTML": ("#E7552C", "#FFFFFF"),
-    }[symbol]
-    panel.rect((x, y, x + size, y + size), tile, radius=3)
-    text_size = 0.39 if symbol == "HTML" else 0.57
-    panel.text(x + size / 2, y + size / 2, symbol, MONO_BOLD, round(size * text_size), ink, "mm")
+def avatar_lens(
+    prefix: str,
+    clip_id: str,
+    x: float,
+    y: float,
+    size: float,
+    avatar_uri: str,
+    live_dot: bool = True,
+) -> str:
+    """Encase circular portrait inside a double-bezel Glisse Liquid Glass lens."""
+    cx = x + size / 2.0
+    cy = y + size / 2.0
+    outer_r = size / 2.0
+    inner_pad = 4.0 if size < 80 else 5.5
+    inner_r = outer_r - inner_pad
+    ix = cx - inner_r
+    iy = cy - inner_r
+    iw = inner_r * 2.0
+    parts = [
+        f'<clipPath id="{clip_id}"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{inner_r:.1f}"/></clipPath>',
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{outer_r:.1f}" fill="#080B11" fill-opacity="0.72"/>',
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{outer_r:.1f}" fill="url(#{prefix}-pill)" stroke="url(#{prefix}-rim)" stroke-width="1.35"/>',
+        f'<image x="{ix:.1f}" y="{iy:.1f}" width="{iw:.1f}" height="{iw:.1f}" href="{avatar_uri}" clip-path="url(#{clip_id})" preserveAspectRatio="xMidYMid slice"/>',
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{inner_r:.1f}" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"/>',
+    ]
+    if live_dot:
+        dr = 5.5 if size < 80 else 7.5
+        rim_offset = (outer_r - 2.0) * 0.70710678
+        dx = cx + rim_offset
+        dy = cy + rim_offset
+        parts.append(
+            f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="{dr + 2.4:.1f}" fill="#0B0E14"/>'
+            f'<circle cx="{dx:.1f}" cy="{dy:.1f}" r="{dr:.1f}" fill="{MINT}" stroke="#BBF7D0" stroke-opacity="0.75" stroke-width="1"/>'
+        )
+    return "".join(parts)
 
 
-def ticker(activity, portrait, mobile, directory):
-    width, height = (640, 505) if mobile else (1000, 552)
-    panel = Canvas(width, height)
-    margin = 20
+def tech_glass_badge(prefix: str, x: float, y: float, size: float, symbol: str, rx: float = 6.5) -> str:
+    """Render an authentic vector brand emblem inside a tinted Glisse Liquid Glass squircle."""
+    icon_key, primary, _ = SYMBOL_STYLE.get(symbol, ("code", AZURE, "#BAE6FD"))
+    # TypeScript and JavaScript are full square logos; give them snug framing inside a glass rim
+    pad = size * (0.16 if icon_key in ("typescript", "javascript") else 0.19)
+    inner = size - 2.0 * pad
+    return (
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" rx="{rx:.1f}" fill="{primary}" fill-opacity="0.16"/>'
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" rx="{rx:.1f}" fill="url(#{prefix}-pill)" stroke="url(#{prefix}-pill-rim)" stroke-width="0.9"/>'
+        + render_icon(icon_key, x + pad, y + pad, inner, primary)
+    )
+
+
+def ticker(activity: Activity, avatar_uri: str, mobile: bool, directory: Path) -> None:
+    width, height = (640, 526) if mobile else (1000, 570)
+    margin = 24 if mobile else 28
     right = width - margin
-    start, end = ImageColor.getrgb("#16201D"), ImageColor.getrgb("#0F1419")
-    for y in range(height * SCALE):
-        offset = y / (height * SCALE - 1)
-        color = tuple(round(a + (b - a) * offset) for a, b in zip(start, end))
-        panel.draw.line((0, y, width * SCALE, y), fill=color)
-
-    profile_size = 50 if mobile else 58
-    text_x = margin + profile_size + 14
-    panel.avatar(margin, 22, portrait, profile_size)
-    panel.text(text_x, 24, "$RAFAE", HEAVY, 37 if mobile else 38)
-    if not mobile:
-        word_width = panel.draw.textlength("$RAFAE", font=font(HEAVY, 38)) / SCALE
-        pill_left = text_x + math.ceil(word_width) + 16
-        panel.rect((pill_left, 27, pill_left + 209, 57), "#172A37", radius=15, outline="#294C66")
-        tech_mark(panel, pill_left + 13, 35, "TS", 14)
-        panel.text(pill_left + 33, 37, "SETOR · TYPESCRIPT", MONO_BOLD, 14, "#77B4E9")
-    banner_line = "Rafael Arcanjo · GitHub" if mobile else "Rafael Arcanjo · GitHub · contribuições nos últimos 30 dias"
-    panel.text(text_x, 68, banner_line, REGULAR, 17, MUTED)
+    prefix = "tkm" if mobile else "tk"
 
     current, previous = activity.latest()
     change = current - previous
-    trend = "▲" if change > 0 else "▼" if change < 0 else "•"
-    color = GREEN if change > 0 else RED if change < 0 else MUTED
-    delta = (f"{abs(change) / previous:.1%}".replace(".", ",") if previous else f"{abs(change)}")
+    bullish_overall = change >= 0
+    glow_color = MINT if bullish_overall else CORAL
+
+    extra_defs = f"""
+  <linearGradient id="{prefix}-bull-candle" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="{MINT_BRIGHT}" stop-opacity="0.95"/>
+    <stop offset="55%" stop-color="{MINT}" stop-opacity="0.80"/>
+    <stop offset="100%" stop-color="#1E9E40" stop-opacity="0.64"/>
+  </linearGradient>
+  <linearGradient id="{prefix}-bear-candle" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="{CORAL_BRIGHT}" stop-opacity="0.92"/>
+    <stop offset="55%" stop-color="{CORAL}" stop-opacity="0.78"/>
+    <stop offset="100%" stop-color="#C82921" stop-opacity="0.62"/>
+  </linearGradient>
+  <linearGradient id="{prefix}-coral-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="{CORAL_BRIGHT}" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="{CORAL}" stop-opacity="0.13"/>
+  </linearGradient>
+  <linearGradient id="{prefix}-coral-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FECDD3" stop-opacity="0.58"/>
+    <stop offset="45%" stop-color="{CORAL}" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#FDA4AF" stop-opacity="0.34"/>
+  </linearGradient>"""
+
+    parts = [
+        glass_defs(
+            prefix,
+            glow1=("84%", "24%", glow_color, 0.16),
+            glow2=("16%", "14%", AZURE, 0.11),
+            extra=extra_defs,
+        ),
+        glass_window_shell(prefix, width, height, radius=22),
+    ]
+
+    # Header section
+    avatar_size = 52 if mobile else 60
+    parts.append(avatar_lens(prefix, f"{prefix}-av", margin, 22, avatar_size, avatar_uri, live_dot=True))
+    text_x = margin + avatar_size + 16
+    parts.append(
+        f'<text x="{text_x}" y="{53 if not mobile else 50}" class="sans" font-size="{38 if not mobile else 34}" '
+        f'font-weight="750" letter-spacing="-0.03em" fill="url(#{prefix}-wordmark)">$RAFAE</text>'
+    )
+    if not mobile:
+        pill_x = text_x + 158
+        pill_y = 25
+        pill_w = 216
+        pill_h = 30
+        parts.append(glass_pill(prefix, pill_x, pill_y, pill_w, pill_h, variant="azure"))
+        parts.append(render_icon("typescript", pill_x + 12, pill_y + 7.5, 15, "#3898FF"))
+        parts.append(
+            f'<text x="{pill_x + 35}" y="{pill_y + 19.5}" class="mono" font-size="12.5" font-weight="600" '
+            f'letter-spacing="0.06em" fill="#9AD0FF">SETOR · TYPESCRIPT</text>'
+        )
+
+    subtitle = (
+        "Rafael Arcanjo · GitHub · últimos 30 dias"
+        if mobile
+        else "Rafael Arcanjo · GitHub · contribuições nos últimos 30 dias"
+    )
+    parts.append(
+        f'<text x="{text_x}" y="{78 if not mobile else 73}" class="sans" font-size="{15.5 if not mobile else 14.5}" '
+        f'font-weight="450" fill="{MUTED}">{escape(subtitle)}</text>'
+    )
+
+    # Price + Delta Liquid Glass Pill
     price = "$" + f"{current * 0.30:.2f}"
-    panel.text(right, 21, price, HEAVY, 41, anchor="rt")
-    panel.text(right, 69, f"{trend} {delta} · 4 SEMANAS", MONO_BOLD, 15, color, "rt")
+    parts.append(
+        f'<text x="{right}" y="{52 if not mobile else 49}" text-anchor="end" class="sans" '
+        f'font-size="{40 if not mobile else 34}" font-weight="750" letter-spacing="-0.03em" '
+        f'fill="url(#{prefix}-wordmark)">{price}</text>'
+    )
+
+    delta_str = f"{abs(change) / previous:.1%}".replace(".", ",") if previous else f"{abs(change)}"
+    delta_label = f"{delta_str} · 4 SEMANAS"
+    pill_w = len(delta_label) * 7.8 + 34
+    pill_h = 25.0
+    pill_x = right - pill_w
+    pill_y = 61.0 if not mobile else 58.0
+    if change > 0:
+        parts.append(glass_pill(prefix, pill_x, pill_y, pill_w, pill_h, variant="mint"))
+        t_icon, t_color = "trend_up", MINT_BRIGHT
+    elif change < 0:
+        parts.append(
+            f'<rect x="{pill_x:.1f}" y="{pill_y:.1f}" width="{pill_w:.1f}" height="{pill_h:.1f}" rx="{pill_h/2:.1f}" '
+            f'fill="url(#{prefix}-coral-pill)" stroke="url(#{prefix}-coral-rim)" stroke-width="1"/>'
+        )
+        t_icon, t_color = "trend_down", CORAL_BRIGHT
+    else:
+        parts.append(glass_pill(prefix, pill_x, pill_y, pill_w, pill_h, variant="neutral"))
+        t_icon, t_color = "trend_flat", SECONDARY
+
+    parts.append(render_icon(t_icon, pill_x + 9, pill_y + 5.5, 14, t_color, stroke_width=2.4))
+    parts.append(
+        f'<text x="{pill_x + 26:.1f}" y="{pill_y + 16.8:.1f}" class="mono" font-size="12" font-weight="600" '
+        f'letter-spacing="0.04em" fill="{t_color}">{escape(delta_label)}</text>'
+    )
+
+    # Recessed Chart Glass Arena
+    well_top = 100 if not mobile else 94
+    well_bottom = height - (74 if not mobile else 68)
+    well_h = well_bottom - well_top
+    parts.append(
+        f'<rect x="{margin}" y="{well_top}" width="{right - margin}" height="{well_h}" rx="16" '
+        f'fill="#06080D" fill-opacity="0.48" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>'
+    )
 
     candles = list(activity.weekly_candles())
-    plot_top, plot_bottom = 111, (350 if mobile else 388)
-    volume_end = 418 if mobile else 467
-    peak_volume = max(row[4] for row in candles)
-    roof = max(20, math.ceil(max(row[1] for row in candles) / 20) * 20)
-    slot = (right - margin) / len(candles)
-    bar_width = slot * 0.64
+    pad_x = 16 if mobile else 20
+    axis_reserve = 0 if mobile else 36
+    chart_left = margin + pad_x
+    chart_right = right - pad_x - axis_reserve
+    plot_top = well_top + 22
+    plot_bottom = well_top + (242 if mobile else 274)
+    volume_end = well_bottom - 34
 
-    def spot(count):
+    peak_volume = max(max(row[4] for row in candles), 1)
+    roof = max(20, math.ceil(max(row[1] for row in candles) / 20) * 20)
+    slot = (chart_right - chart_left) / len(candles)
+    bar_width = slot * 0.58
+
+    def spot(count: float) -> float:
         return plot_bottom - count * (plot_bottom - plot_top) / roof
 
-    for line_no in range(5):
-        yy = plot_top + line_no * (plot_bottom - plot_top) / 4
-        panel.line((margin, yy, right, yy), "#273237")
-    for index, (opened, high, low, closed, volume) in enumerate(candles):
-        xx = margin + (index + 0.5) * slot
-        paint = GREEN if closed > opened else RED if closed < opened else "#69767C"
-        panel.line((xx, spot(high), xx, spot(low)), paint, 1.5)
-        top, bottom = sorted((spot(opened), spot(closed)))
-        panel.rect((xx - bar_width / 2, top, xx + bar_width / 2, max(top + 1.5, bottom)), paint, radius=1)
-        if volume:
-            cap = volume_end - (volume / peak_volume) * (volume_end - plot_bottom - 13)
-            panel.rect((xx - bar_width / 2, cap, xx + bar_width / 2, volume_end), "#3E4650", radius=1)
+    # Dashed horizontal grid + Y-axis labels
+    for step in range(5):
+        val = round(roof * (4 - step) / 4)
+        yy = plot_top + step * (plot_bottom - plot_top) / 4.0
+        parts.append(
+            f'<line x1="{chart_left:.1f}" y1="{yy:.1f}" x2="{chart_right:.1f}" y2="{yy:.1f}" '
+            f'stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="3 6"/>'
+        )
+        if not mobile:
+            parts.append(
+                f'<text x="{right - pad_x:.1f}" y="{yy + 3.8:.1f}" text-anchor="end" class="mono" '
+                f'font-size="10.5" fill="{SUBTLE}">{val}</text>'
+            )
 
-    panel.text(margin, volume_end + 12, "VOLUME SEMANAL · 26 SEMANAS", MONO, 14, MUTED)
+    # Current close laser line
+    latest_close = candles[-1][3]
+    ly = spot(latest_close)
+    laser_color = MINT if bullish_overall else CORAL
+    parts.append(
+        f'<line x1="{chart_left:.1f}" y1="{ly:.1f}" x2="{chart_right:.1f}" y2="{ly:.1f}" '
+        f'stroke="{laser_color}" stroke-opacity="0.30" stroke-width="1" stroke-dasharray="4 4"/>'
+    )
+
+    # Liquid Glass Candlesticks + Frosted Volume Bars
+    vol_max_h = volume_end - plot_bottom - 14
+    for index, (opened, high, low, closed, vol) in enumerate(candles):
+        xx = chart_left + (index + 0.5) * slot
+        if closed > opened:
+            wick_c = MINT_BRIGHT
+            fill_ref = f"url(#{prefix}-bull-candle)"
+            rim_ref = f"url(#{prefix}-mint-rim)"
+            vol_c, vol_op = MINT, "0.22"
+        elif closed < opened:
+            wick_c = CORAL_BRIGHT
+            fill_ref = f"url(#{prefix}-bear-candle)"
+            rim_ref = f"url(#{prefix}-coral-rim)"
+            vol_c, vol_op = CORAL, "0.20"
+        else:
+            wick_c = "#8A94A6"
+            fill_ref = f"url(#{prefix}-pill)"
+            rim_ref = f"url(#{prefix}-pill-rim)"
+            vol_c, vol_op = "#FFFFFF", "0.10"
+
+        parts.append(
+            f'<line x1="{xx:.1f}" y1="{spot(high):.1f}" x2="{xx:.1f}" y2="{spot(low):.1f}" '
+            f'stroke="{wick_c}" stroke-opacity="0.82" stroke-width="1.75" stroke-linecap="round"/>'
+        )
+        top, bottom = sorted((spot(opened), spot(closed)))
+        body_h = max(3.2, bottom - top)
+        bx = xx - bar_width / 2.0
+        rx = min(3.8, bar_width / 2.0, body_h / 2.0)
+        parts.append(
+            f'<rect x="{bx:.1f}" y="{top:.1f}" width="{bar_width:.1f}" height="{body_h:.1f}" rx="{rx:.1f}" '
+            f'fill="{fill_ref}" stroke="{rim_ref}" stroke-width="0.95"/>'
+        )
+        if vol > 0:
+            vh = max(2.5, (vol / peak_volume) * vol_max_h)
+            vy = volume_end - vh
+            parts.append(
+                f'<rect x="{bx:.1f}" y="{vy:.1f}" width="{bar_width:.1f}" height="{vh:.1f}" rx="2.2" '
+                f'fill="{vol_c}" fill-opacity="{vol_op}" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="0.7"/>'
+            )
+
+    # Arena footer caption
     collected = activity.day
     stamp = f"{collected.day:02d} {MONTHS[collected.month - 1]} {collected.year}"
-    panel.text(right, volume_end + 12, stamp, MONO, 14, MUTED, "rt")
-    tape_top = height - 50
-    panel.rect((margin, tape_top, right, height - 10), "#171F27", radius=3)
-    unit = (right - margin) / 4
-    for index, project in enumerate(activity.projects[:4]):
-        x = margin + index * unit + 12
-        tech_mark(panel, x, tape_top + 11, project.symbol, 18)
-        panel.text(x + 27, tape_top + 14, project.name.upper(), MONO_BOLD, 16)
+    cap_y = well_bottom - 12
+    parts.append(
+        f'<text x="{chart_left:.1f}" y="{cap_y:.1f}" class="mono" font-size="11.5" font-weight="500" '
+        f'letter-spacing="0.07em" fill="{MUTED}">VOLUME SEMANAL · 26 SEMANAS</text>'
+        f'<text x="{right - pad_x:.1f}" y="{cap_y:.1f}" text-anchor="end" class="mono" font-size="11.5" '
+        f'font-weight="500" letter-spacing="0.06em" fill="{MUTED}">{stamp}</text>'
+    )
+
+    # Bottom Glisse Floating Dock: 4 individual Liquid Glass capsules
+    dock_y = height - (56 if not mobile else 52)
+    dock_h = 38 if not mobile else 34
+    gap = 8 if mobile else 10
+    count_items = 4
+    item_w = (right - margin - gap * (count_items - 1)) / count_items
+
+    for index, project in enumerate(activity.projects[:count_items]):
+        ix = margin + index * (item_w + gap)
+        parts.append(glass_pill(prefix, ix, dock_y, item_w, dock_h, variant="neutral", rx=11.0))
+        cy = dock_y + dock_h / 2.0
+        badge_s = 20.0 if not mobile else 18.0
+        parts.append(tech_glass_badge(prefix, ix + 10, cy - badge_s / 2.0, badge_s, project.symbol, rx=5.5))
+        parts.append(
+            f'<text x="{ix + 10 + badge_s + 8:.1f}" y="{cy + 4.5:.1f}" class="mono" '
+            f'font-size="{13.5 if not mobile else 12.5}" font-weight="600" letter-spacing="0.03em" '
+            f'fill="{FG}">{escape(project.name.upper())}</text>'
+        )
+        active = bool(project.commits)
         if not mobile:
-            panel.star(x + 124, tape_top + 13, 14)
-            stars = "–" if project.stars is None else str(project.stars)
-            panel.text(x + 143, tape_top + 14, stars, MONO_BOLD, 15)
-            status = "▲" if project.commits else "■"
-            panel.text(x + 177, tape_top + 14, status, MONO_BOLD, 15, GREEN if project.commits else MUTED)
-    panel.save(directory / asset_name("painel", mobile))
+            stars_val = "–" if project.stars is None else str(project.stars)
+            star_c = GOLD if (project.stars or 0) > 0 else SUBTLE
+            star_txt_c = FG if (project.stars or 0) > 0 else MUTED
+            parts.append(render_icon("star", ix + item_w - 64, cy - 6.5, 13, star_c))
+            parts.append(
+                f'<text x="{ix + item_w - 46:.1f}" y="{cy + 4.5:.1f}" class="mono" font-size="12.5" '
+                f'font-weight="600" fill="{star_txt_c}">{stars_val}</text>'
+            )
+            st_icon = "trend_up" if active else "trend_flat"
+            st_color = MINT_BRIGHT if active else SUBTLE
+            parts.append(render_icon(st_icon, ix + item_w - 24, cy - 7, 14, st_color, stroke_width=2.4))
+        else:
+            dot_c = MINT if active else SUBTLE
+            parts.append(f'<circle cx="{ix + item_w - 13:.1f}" cy="{cy:.1f}" r="3.5" fill="{dot_c}"/>')
+
+    (directory / asset_name("painel", mobile)).write_text(svg_doc(width, height, "".join(parts)), encoding="utf-8")
 
 
-def profile_labels(profile):
+def profile_labels(profile: Profile) -> tuple[str, str, str]:
     return (
         f"{profile.followers} seguidor{'es' if profile.followers != 1 else ''}",
         f"{profile.repositories} repositório{'s públicos' if profile.repositories != 1 else ' público'}",
@@ -437,87 +613,363 @@ def profile_labels(profile):
     )
 
 
-def profile_card(profile, avatar, mobile, directory):
-    width, height = (640, 251) if mobile else (1000, 261)
-    panel, inset, header = card(width, height, "PERFIL", mobile)
-    portrait_size = 98 if mobile else 145
-    panel.avatar(width - inset - portrait_size, 76 if mobile else 66, avatar, portrait_size)
-    panel.text(inset, header + 27, "Rafael Arcanjo", HEAVY, 30 if mobile else 33)
-    stats = " · ".join(profile_labels(profile))
+def profile_card(profile: Profile, avatar_uri: str, mobile: bool, directory: Path) -> None:
+    width, height = (640, 262) if mobile else (1000, 252)
+    inset = 24 if mobile else 34
+    header_h = 56 if mobile else 64
+    prefix = "pfm" if mobile else "pf"
+
+    parts = [
+        glass_defs(prefix, glow1=("88%", "45%", AZURE, 0.13), glow2=("14%", "18%", MINT, 0.09)),
+        glass_window_shell(prefix, width, height, radius=20),
+        glass_card_header(prefix, width, inset, header_h, "user", "PERFIL", "GITHUB · PORTFÓLIO", mobile=mobile),
+    ]
+
+    portrait_size = 96 if mobile else 136
+    px = width - inset - portrait_size
+    py = header_h + (22 if mobile else 26)
+    parts.append(avatar_lens(prefix, f"{prefix}-av", px, py, portrait_size, avatar_uri, live_dot=True))
+
+    parts.append(
+        f'<text x="{inset}" y="{header_h + (44 if mobile else 52)}" class="sans" '
+        f'font-size="{28 if mobile else 33}" font-weight="750" letter-spacing="-0.025em" '
+        f'fill="url(#{prefix}-wordmark)">Rafael Arcanjo</text>'
+    )
+
+    followers_lbl, repos_lbl, stars_lbl = profile_labels(profile)
+
     if mobile:
-        panel.text(inset, 131, "Desenvolvedor web e mobile", REGULAR, 20)
-        panel.text(inset, 160, "TypeScript · React · React Native", REGULAR, 17, MUTED)
-        panel.text(inset, 200, "Recife, PE", MONO, 15, MUTED)
-        panel.text(inset, 222, stats, MONO, 15, MUTED)
+        parts.append(
+            f'<text x="{inset}" y="{header_h + 74}" class="sans" font-size="17" font-weight="500" fill="{SECONDARY}">'
+            f"Desenvolvedor web e mobile</text>"
+            f'<text x="{inset}" y="{header_h + 98}" class="sans" font-size="15" fill="{MUTED}">'
+            f"TypeScript · React · React Native</text>"
+        )
+        pills = (
+            ("pin", "Recife, PE", MINT),
+            ("users", followers_lbl, AZURE),
+            ("repos", f"{profile.repositories} repos", "#A78BFA"),
+            ("star", stars_lbl, GOLD if profile.stars > 0 else MUTED),
+        )
+        cur_x = float(inset)
+        pill_y = height - 46.0
+        for icon_key, lbl, ic_color in pills:
+            pw = len(lbl) * 7.4 + 34.0
+            parts.append(glass_pill(prefix, cur_x, pill_y, pw, 27.0, variant="neutral"))
+            parts.append(render_icon(icon_key, cur_x + 9, pill_y + 6.8, 13.5, ic_color))
+            parts.append(
+                f'<text x="{cur_x + 26.5:.1f}" y="{pill_y + 17.8:.1f}" class="mono" font-size="12" '
+                f'font-weight="500" fill="{SECONDARY}">{escape(lbl)}</text>'
+            )
+            cur_x += pw + 8.0
     else:
-        panel.text(inset, 145, "Desenvolvedor web e mobile · TypeScript, React e React Native.", REGULAR, 19)
-        panel.text(inset, 207, f"Recife, PE · {stats}", MONO, 15, MUTED)
-    panel.save(directory / asset_name("perfil", mobile))
+        parts.append(
+            f'<text x="{inset}" y="{header_h + 86}" class="sans" font-size="18" font-weight="450" fill="{SECONDARY}">'
+            f"Desenvolvedor web e mobile · TypeScript, React e React Native.</text>"
+        )
+        pills = (
+            ("pin", "Recife, PE", MINT),
+            ("users", followers_lbl, "#60A5FA"),
+            ("repos", repos_lbl, "#C084FC"),
+            ("star", stars_lbl, GOLD if profile.stars > 0 else MUTED),
+        )
+        cur_x = float(inset)
+        pill_y = height - 54.0
+        for icon_key, lbl, ic_color in pills:
+            pw = len(lbl) * 7.7 + 38.0
+            parts.append(glass_pill(prefix, cur_x, pill_y, pw, 29.0, variant="neutral"))
+            parts.append(render_icon(icon_key, cur_x + 10.5, pill_y + 7.5, 14.0, ic_color))
+            parts.append(
+                f'<text x="{cur_x + 29:.1f}" y="{pill_y + 19:.1f}" class="mono" font-size="12.5" '
+                f'font-weight="500" fill="{SECONDARY}">{escape(lbl)}</text>'
+            )
+            cur_x += pw + 10.0
+
+    (directory / asset_name("perfil", mobile)).write_text(svg_doc(width, height, "".join(parts)), encoding="utf-8")
 
 
-def projects_card(projects, mobile, directory):
+def projects_card(projects: tuple[Project, ...], mobile: bool, directory: Path) -> None:
     width = 640 if mobile else 1000
-    panel, inset, header = card(width, 429, "CARTEIRA DE PROJETOS", mobile)
-    name_x = 133 if mobile else 170
-    commits_x = 395 if mobile else 743
-    stars_x = 470 if mobile else 864
+    header_h = 56 if mobile else 64
+    row_h = 58
+    height = header_h + 20 + len(projects) * row_h
+    inset = 24 if mobile else 34
+    prefix = "ctm" if mobile else "ct"
+
+    parts = [
+        glass_defs(prefix, glow1=("85%", "16%", MINT, 0.12), glow2=("12%", "80%", AZURE, 0.09)),
+        glass_window_shell(prefix, width, height, radius=20),
+        glass_card_header(
+            prefix,
+            width,
+            inset,
+            header_h,
+            "candlestick",
+            "CARTEIRA DE PROJETOS",
+            "30 DIAS · BRANCH PRINCIPAL",
+            mobile=mobile,
+        ),
+    ]
+
+    peak_commits = max([p.commits or 0 for p in projects] + [1])
+
     for index, project in enumerate(projects):
-        y = header + (45 if mobile else 46) + index * 52
-        panel.text(inset, y, project.ticker, MONO_BOLD, 15, anchor="lm")
-        tech_mark(panel, name_x - 30, y - 10, project.symbol, 20)
-        panel.text(name_x, y, project.name, REGULAR, 18 if mobile else 17, MUTED, "lm")
+        cy = header_h + 10 + (index + 0.5) * row_h
+
+        # Ticker mono glass pill
+        tk_w = 56.0 if mobile else 62.0
+        tk_h = 25.0
+        parts.append(glass_pill(prefix, inset, cy - tk_h / 2.0, tk_w, tk_h, variant="neutral", rx=7.5))
+        parts.append(
+            f'<text x="{inset + tk_w / 2:.1f}" y="{cy + 4.3:.1f}" text-anchor="middle" class="mono" '
+            f'font-size="12.5" font-weight="700" letter-spacing="0.05em" fill="{FG}">{escape(project.ticker)}</text>'
+        )
+
+        # Official vector brand icon in tinted glass squircle
+        icon_x = inset + tk_w + (12 if mobile else 18)
+        icon_s = 26.0 if mobile else 28.0
+        parts.append(tech_glass_badge(prefix, icon_x, cy - icon_s / 2.0, icon_s, project.symbol, rx=7.5))
+
+        # Project Name
+        name_x = icon_x + icon_s + (10 if mobile else 14)
+        parts.append(
+            f'<text x="{name_x:.1f}" y="{cy + 5.5:.1f}" class="sans" font-size="{16 if mobile else 17}" '
+            f'font-weight="600" fill="{FG}">{escape(project.name)}</text>'
+        )
+
+        status_w = 84.0 if mobile else 92.0
+        status_h = 26.0
+        status_x = width - inset - status_w
+
         if project.commits is None:
-            status, color = "sem dados", MUTED
+            parts.append(glass_pill(prefix, status_x, cy - status_h / 2.0, status_w, status_h, variant="neutral"))
+            parts.append(
+                f'<text x="{status_x + status_w / 2:.1f}" y="{cy + 4.2:.1f}" text-anchor="middle" class="mono" '
+                f'font-size="11.5" fill="{MUTED}">sem dados</text>'
+            )
         else:
-            panel.text(commits_x, y, f"vol {project.commits}", MONO, 15, MUTED, "rm")
-            panel.text(stars_x, y, f"★ {project.stars}", MONO_BOLD, 15, anchor="rm")
-            status, color = ("▲ ativo", GREEN) if project.commits else ("▼ quieto", RED)
-        panel.text(width - inset, y, status, MONO_BOLD, 15, color, "rm")
+            # Desktop Liquid Glass capillary volume bar
+            if not mobile:
+                bar_x = 430.0
+                bar_w = 190.0
+                bar_h = 8.0
+                by = cy - bar_h / 2.0
+                parts.append(
+                    f'<rect x="{bar_x:.1f}" y="{by:.1f}" width="{bar_w:.1f}" height="{bar_h:.1f}" rx="4" '
+                    f'fill="#FFFFFF" fill-opacity="0.055" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.8"/>'
+                )
+                if project.commits > 0:
+                    fw = max(10.0, bar_w * (project.commits / peak_commits))
+                    parts.append(
+                        f'<rect x="{bar_x:.1f}" y="{by:.1f}" width="{fw:.1f}" height="{bar_h:.1f}" rx="4" '
+                        f'fill="{MINT}" fill-opacity="0.78" stroke="#BBF7D0" stroke-opacity="0.55" stroke-width="0.8"/>'
+                    )
+
+            vol_x = 400.0 if mobile else 705.0
+            parts.append(
+                f'<text x="{vol_x:.1f}" y="{cy + 4.5:.1f}" text-anchor="end" class="mono" font-size="13.5" '
+                f'font-weight="500" fill="{MUTED}">vol {project.commits}</text>'
+            )
+
+            # Star vector icon + count
+            star_val = project.stars or 0
+            star_c = GOLD if star_val > 0 else SUBTLE
+            star_txt = FG if star_val > 0 else MUTED
+            star_x = 456.0 if mobile else 795.0
+            parts.append(render_icon("star", star_x, cy - 6.8, 13.5, star_c))
+            parts.append(
+                f'<text x="{star_x + 19:.1f}" y="{cy + 4.5:.1f}" class="mono" font-size="13.5" '
+                f'font-weight="600" fill="{star_txt}">{star_val}</text>'
+            )
+
+            # Status Liquid Glass Capsule Pill
+            if project.commits > 0:
+                parts.append(glass_pill(prefix, status_x, cy - status_h / 2.0, status_w, status_h, variant="mint"))
+                parts.append(render_icon("trend_up", status_x + 11, cy - 6.5, 13, MINT_BRIGHT, stroke_width=2.4))
+                parts.append(
+                    f'<text x="{status_x + 29:.1f}" y="{cy + 4.3:.1f}" class="mono" font-size="12.5" '
+                    f'font-weight="600" fill="{MINT_BRIGHT}">ativo</text>'
+                )
+            else:
+                parts.append(glass_pill(prefix, status_x, cy - status_h / 2.0, status_w, status_h, variant="neutral"))
+                parts.append(render_icon("trend_flat", status_x + 10, cy - 6.5, 13, MUTED, stroke_width=2.2))
+                parts.append(
+                    f'<text x="{status_x + 26:.1f}" y="{cy + 4.3:.1f}" class="mono" font-size="12.5" '
+                    f'font-weight="500" fill="{MUTED}">quieto</text>'
+                )
+
         if index < len(projects) - 1:
-            panel.line((inset, y + 27, width - inset, y + 27), DIVIDER)
-    panel.save(directory / asset_name("carteira", mobile))
+            dy = cy + row_h / 2.0
+            parts.append(
+                f'<line x1="{inset}" y1="{dy:.1f}" x2="{width - inset}" y2="{dy:.1f}" '
+                f'stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>'
+            )
+
+    (directory / asset_name("carteira", mobile)).write_text(svg_doc(width, height, "".join(parts)), encoding="utf-8")
 
 
-def languages_card(languages, mobile, directory):
+def languages_card(languages: tuple[Language, ...], mobile: bool, directory: Path) -> None:
     width = 640 if mobile else 1000
-    panel, inset, header = card(width, 327, "ALOCAÇÃO POR LINGUAGEM", mobile)
-    start, end = (218, 536) if mobile else (259, 874)
+    header_h = 56 if mobile else 64
+    rows = max(len(languages), 1)
+    row_h = 48
+    height = header_h + 26 + rows * row_h
+    inset = 24 if mobile else 34
+    prefix = "lgm" if mobile else "lg"
+
+    extra_grads = []
+    for idx, lang in enumerate(languages):
+        _, primary, highlight = LANGUAGE_STYLE.get(lang.name, ("code", lang.color or AZURE, "#E2E8F0"))
+        extra_grads.append(
+            f'<linearGradient id="{prefix}-bar-{idx}" x1="0%" y1="0%" x2="100%" y2="0%">'
+            f'<stop offset="0%" stop-color="{primary}" stop-opacity="0.86"/>'
+            f'<stop offset="100%" stop-color="{highlight}" stop-opacity="0.95"/>'
+            f"</linearGradient>"
+        )
+
+    parts = [
+        glass_defs(
+            prefix,
+            glow1=("22%", "30%", AZURE, 0.13),
+            glow2=("82%", "75%", "#A855F7", 0.10),
+            extra="".join(extra_grads),
+        ),
+        glass_window_shell(prefix, width, height, radius=20),
+        glass_card_header(
+            prefix,
+            width,
+            inset,
+            header_h,
+            "code",
+            "ALOCAÇÃO POR LINGUAGEM",
+            "SEM FORKS · PÚBLICOS",
+            mobile=mobile,
+        ),
+    ]
+
     if not languages:
-        panel.text(inset, header + 36, "Nenhuma linguagem detectada.", REGULAR, 19, MUTED)
-    for index, language in enumerate(languages):
-        y = header + 44 + index * (43 if mobile else 40)
-        color = "#AB8EC4" if language.name == "CSS" else language.color
-        panel.rect((inset, y - 12, inset + 24, y + 12), color, radius=5)
-        label_x = inset + 36
-        max_width = start - label_x - 10
-        text_width = panel.draw.textlength(language.name, font=font(HEAVY, 18)) / SCALE
-        size = min(18, int(18 * max_width / text_width))
-        panel.text(label_x, y, language.name, HEAVY, size, anchor="lm")
-        panel.rect((start, y - 9, end, y + 9), "#393F4A", radius=9)
-        fill = max(1, (end - start) * language.share / languages[0].share)
-        panel.rect((start, y - 9, start + fill, y + 9), color, radius=min(9, fill / 2))
-        panel.text(width - inset, y, f"{language.share:.0%}", MONO, 15, MUTED, "rm")
-    panel.save(directory / asset_name("linguagens", mobile))
+        parts.append(
+            f'<text x="{inset}" y="{header_h + 44}" class="sans" font-size="16" fill="{MUTED}">'
+            f"Nenhuma linguagem detectada.</text>"
+        )
+    else:
+        track_start, track_end = (214.0, 536.0) if mobile else (256.0, 882.0)
+        track_w = track_end - track_start
+        top_share = languages[0].share
+
+        for idx, language in enumerate(languages):
+            cy = header_h + 13 + (idx + 0.5) * row_h
+            icon_key, primary, _ = LANGUAGE_STYLE.get(language.name, ("code", language.color or AZURE, "#E2E8F0"))
+
+            # Tinted Liquid Glass Squircle Icon
+            tile_s = 28.0 if mobile else 30.0
+            pad = tile_s * (0.16 if icon_key in ("typescript", "javascript", "css", "swift") else 0.19)
+            parts.append(
+                f'<rect x="{inset:.1f}" y="{cy - tile_s / 2:.1f}" width="{tile_s:.1f}" height="{tile_s:.1f}" rx="8" '
+                f'fill="{primary}" fill-opacity="0.16"/>'
+                f'<rect x="{inset:.1f}" y="{cy - tile_s / 2:.1f}" width="{tile_s:.1f}" height="{tile_s:.1f}" rx="8" '
+                f'fill="url(#{prefix}-pill)" stroke="url(#{prefix}-pill-rim)" stroke-width="0.95"/>'
+                + render_icon(icon_key, inset + pad, cy - tile_s / 2 + pad, tile_s - 2 * pad, primary)
+            )
+
+            parts.append(
+                f'<text x="{inset + tile_s + 13:.1f}" y="{cy + 5.5:.1f}" class="sans" '
+                f'font-size="{16 if mobile else 16.5}" font-weight="650" fill="{FG}">{escape(language.name)}</text>'
+            )
+
+            # Recessed Liquid Glass Capillary Tube
+            bar_h = 12.0
+            by = cy - bar_h / 2.0
+            parts.append(
+                f'<rect x="{track_start:.1f}" y="{by:.1f}" width="{track_w:.1f}" height="{bar_h:.1f}" rx="6" '
+                f'fill="#FFFFFF" fill-opacity="0.055" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="0.9"/>'
+            )
+
+            fill_w = max(12.0, track_w * (language.share / top_share))
+            parts.append(
+                f'<rect x="{track_start:.1f}" y="{by:.1f}" width="{fill_w:.1f}" height="{bar_h:.1f}" rx="6" '
+                f'fill="url(#{prefix}-bar-{idx})" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="0.85"/>'
+                f'<line x1="{track_start + 5:.1f}" y1="{by + 2.3:.1f}" x2="{track_start + fill_w - 5:.1f}" y2="{by + 2.3:.1f}" '
+                f'stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1" stroke-linecap="round"/>'
+            )
+
+            parts.append(
+                f'<text x="{width - inset:.1f}" y="{cy + 5:.1f}" text-anchor="end" class="mono" '
+                f'font-size="14" font-weight="600" fill="{SECONDARY}">{language.share:.0%}</text>'
+            )
+
+    (directory / asset_name("linguagens", mobile)).write_text(svg_doc(width, height, "".join(parts)), encoding="utf-8")
 
 
-def days_label(count):
+def days_label(count: int) -> str:
     return f"{count} {'dia' if count == 1 else 'dias'}"
 
 
-def volume(activity, mobile, directory):
-    width, height = (640, 365) if mobile else (1000, 300)
-    panel, inset, heading = card(width, height, "VOLUME · 26 SEMANAS", mobile)
-    y_start = heading + 25
-    pitch = 22 if mobile else 18.2
-    square = 18 if mobile else 15.2
-    palette = ("#1A212A", "#11492D", "#13773C", "#22A144", "#41CB55")
+def volume(activity: Activity, mobile: bool, directory: Path) -> None:
+    width, height = (640, 368) if mobile else (1000, 298)
+    inset = 24 if mobile else 34
+    header_h = 56 if mobile else 64
+    prefix = "vlm" if mobile else "vl"
+
+    parts = [
+        glass_defs(prefix, glow1=("32%", "52%", MINT, 0.14), glow2=("85%", "30%", AZURE, 0.09)),
+        glass_window_shell(prefix, width, height, radius=20),
+        glass_card_header(
+            prefix,
+            width,
+            inset,
+            header_h,
+            "activity",
+            "VOLUME · 26 SEMANAS",
+            "MAPA DE ATIVIDADE DIÁRIA",
+            mobile=mobile,
+        ),
+    ]
+
+    y_start = header_h + (22 if mobile else 26)
+    pitch = 22.4 if mobile else 19.0
+    square = 18.0 if mobile else 15.2
+    opacities = (0.04, 0.24, 0.46, 0.70, 0.94)
     levels = (0, 1, 3, 6, 10)
+
     for index, count in enumerate(activity.calendar()):
         column, row = divmod(index, 7)
-        color = palette[sum(count >= min_count for min_count in levels) - 1]
+        tier = sum(count >= min_count for min_count in levels) - 1
         xx = inset + column * pitch
         yy = y_start + row * pitch
-        panel.rect((xx, yy, xx + square, yy + square), color, radius=3)
+        if tier == 0:
+            parts.append(
+                f'<rect x="{xx:.1f}" y="{yy:.1f}" width="{square:.1f}" height="{square:.1f}" rx="4" '
+                f'fill="#FFFFFF" fill-opacity="0.038" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="0.8"/>'
+            )
+        else:
+            op = opacities[tier]
+            parts.append(
+                f'<rect x="{xx:.1f}" y="{yy:.1f}" width="{square:.1f}" height="{square:.1f}" rx="4" '
+                f'fill="{MINT}" fill-opacity="{op:.2f}" stroke="url(#{prefix}-mint-rim)" stroke-width="0.9"/>'
+            )
+
+    if not mobile:
+        leg_y = y_start + 7 * pitch + 18
+        parts.append(
+            f'<text x="{inset}" y="{leg_y:.1f}" class="mono" font-size="11" letter-spacing="0.06em" fill="{SUBTLE}">MENOS</text>'
+        )
+        lx = inset + 48.0
+        for tier in range(5):
+            if tier == 0:
+                parts.append(
+                    f'<rect x="{lx:.1f}" y="{leg_y - 9.5:.1f}" width="11" height="11" rx="2.8" '
+                    f'fill="#FFFFFF" fill-opacity="0.04" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="0.8"/>'
+                )
+            else:
+                parts.append(
+                    f'<rect x="{lx:.1f}" y="{leg_y - 9.5:.1f}" width="11" height="11" rx="2.8" '
+                    f'fill="{MINT}" fill-opacity="{opacities[tier]:.2f}" stroke="url(#{prefix}-mint-rim)" stroke-width="0.8"/>'
+                )
+            lx += 15.0
+        parts.append(
+            f'<text x="{lx + 4:.1f}" y="{leg_y:.1f}" class="mono" font-size="11" letter-spacing="0.06em" fill="{SUBTLE}">MAIS</text>'
+        )
 
     current, longest, total = activity.summary()
     stats = (
@@ -525,16 +977,64 @@ def volume(activity, mobile, directory):
         ("MELHOR SEQUÊNCIA", days_label(longest)),
         ("VOLUME NO ANO", str(total)),
     )
-    for index, (label, value) in enumerate(stats):
-        xx = (inset + index * 199) if mobile else 592
-        yy = 272 if mobile else y_start + 64 * index
-        panel.text(xx, yy, label, MONO, 15, MUTED)
-        panel.text(xx, yy + 23, value, HEAVY, 30)
-    panel.save(directory / asset_name("volume", mobile))
+
+    if mobile:
+        pod_gap = 12.0
+        pod_w = (width - 2 * inset - 2 * pod_gap) / 3.0
+        pod_h = 80.0
+        pod_y = height - pod_h - 20.0
+        for idx, (label, value) in enumerate(stats):
+            px = inset + idx * (pod_w + pod_gap)
+            parts.append(glass_pill(prefix, px, pod_y, pod_w, pod_h, variant="neutral", rx=14.0))
+            parts.append(
+                f'<text x="{px + 14:.1f}" y="{pod_y + 25:.1f}" class="mono" font-size="11" font-weight="500" '
+                f'letter-spacing="0.05em" fill="{MUTED}">{escape(label)}</text>'
+                f'<text x="{px + 14:.1f}" y="{pod_y + 58:.1f}" class="sans" font-size="25" font-weight="750" '
+                f'letter-spacing="-0.02em" fill="url(#{prefix}-wordmark)">{escape(value)}</text>'
+            )
+    else:
+        grid_right_x = 560.0
+        pod_w = width - inset - grid_right_x
+        pod_h = 54.0
+        pod_gap = 10.0
+        for idx, (label, value) in enumerate(stats):
+            py = y_start - 4.0 + idx * (pod_h + pod_gap)
+            parts.append(glass_pill(prefix, grid_right_x, py, pod_w, pod_h, variant="neutral", rx=14.0))
+            cy = py + pod_h / 2.0
+            parts.append(
+                f'<text x="{grid_right_x + 18:.1f}" y="{cy + 4.5:.1f}" class="mono" font-size="12" font-weight="500" '
+                f'letter-spacing="0.07em" fill="{MUTED}">{escape(label)}</text>'
+                f'<text x="{grid_right_x + pod_w - 18:.1f}" y="{cy + 8.5:.1f}" text-anchor="end" class="sans" '
+                f'font-size="25" font-weight="750" letter-spacing="-0.02em" fill="url(#{prefix}-wordmark)">{escape(value)}</text>'
+            )
+
+    (directory / asset_name("volume", mobile)).write_text(svg_doc(width, height, "".join(parts)), encoding="utf-8")
 
 
-def update_alt(readme, name, description):
-    image = re.compile(rf'<img\b[^>]*\bsrc="(?:\./)?assets/stock-ticker/{name}\.webp"[^>]*>')
+def link_buttons(directory: Path) -> None:
+    """Render the 4 Glisse Liquid Glass action link capsule buttons."""
+    height = 38
+    for idx, (filename, label, icon_name, accent, width) in enumerate(LINK_BUTTONS):
+        prefix = f"lnk{idx}"
+        parts = [
+            glass_defs(prefix, glow1=("20%", "50%", accent, 0.20), glow2=("85%", "50%", "#FFFFFF", 0.06)),
+            glass_window_shell(prefix, width, height, radius=19),
+        ]
+        cy = height / 2.0
+        parts.append(
+            f'<circle cx="20" cy="{cy:.1f}" r="11.5" fill="{accent}" fill-opacity="0.16" '
+            f'stroke="url(#{prefix}-pill-rim)" stroke-width="0.85"/>'
+        )
+        parts.append(render_icon(icon_name, 13.0, cy - 7.0, 14.0, accent, stroke_width=2.3))
+        parts.append(
+            f'<text x="39" y="{cy + 4.8:.1f}" class="sans" font-size="13.5" font-weight="600" '
+            f'letter-spacing="-0.01em" fill="{FG}">{escape(label)}</text>'
+        )
+        (directory / filename).write_text(svg_doc(width, height, "".join(parts)), encoding="utf-8")
+
+
+def update_alt(readme: str, name: str, description: str) -> str:
+    image = re.compile(rf'<img\b[^>]*\bsrc="(?:\./)?assets/stock-ticker/{name}\.(?:svg|webp)"[^>]*>')
     escaped = escape(description, quote=True)
     return image.sub(
         lambda match: re.sub(r'\balt="[^"]*"', lambda _: f'alt="{escaped}"', match[0], count=1),
@@ -543,7 +1043,7 @@ def update_alt(readme, name, description):
     )
 
 
-def user_facing_readme(readme, activity):
+def user_facing_readme(readme: str, activity: Activity) -> str:
     current, previous = activity.latest()
     price = f"{current * 0.30:.2f}".replace(".", ",")
     change_text = f"Há quatro semanas, o total em 30 dias era de {previous}."
@@ -585,22 +1085,31 @@ def user_facing_readme(readme, activity):
     return readme
 
 
-def render(activity, avatar, directory):
+def render(activity: Activity, avatar_uri: str, directory: Path) -> None:
     for mobile in (False, True):
-        ticker(activity, avatar, mobile, directory)
-        profile_card(activity.profile, avatar, mobile, directory)
+        ticker(activity, avatar_uri, mobile, directory)
+        profile_card(activity.profile, avatar_uri, mobile, directory)
         projects_card(activity.projects, mobile, directory)
         languages_card(activity.profile.languages, mobile, directory)
         volume(activity, mobile, directory)
+    link_buttons(directory)
 
 
-def main():
-    activity, avatar = get_activity(datetime.now(ZoneInfo(ZONA)), os.environ["GITHUB_TOKEN"])
+def current_time() -> datetime:
+    try:
+        tz = ZoneInfo(ZONA)
+    except ZoneInfoNotFoundError:
+        tz = timezone(timedelta(hours=-3))
+    return datetime.now(tz)
+
+
+def main() -> None:
+    activity, avatar_uri = get_activity(current_time(), os.environ["GITHUB_TOKEN"])
     readme = ROOT / "README.md"
     updated_readme = user_facing_readme(readme.read_text(encoding="utf-8"), activity)
     with TemporaryDirectory(dir=OUT.parent) as temp:
         directory = Path(temp)
-        render(activity, avatar, directory)
+        render(activity, avatar_uri, directory)
         for asset in directory.iterdir():
             asset.replace(OUT / asset.name)
     readme.write_text(updated_readme, encoding="utf-8")

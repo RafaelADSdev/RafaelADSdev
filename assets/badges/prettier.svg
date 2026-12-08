@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="102" height="30" viewBox="0 0 102 30" fill="none"><style>.sans{font-family:'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}.mono{font-family:'Geist Mono', 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}</style><defs>
+  <linearGradient id="bd36-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#131720"/>
+    <stop offset="52%" stop-color="#0D1017"/>
+    <stop offset="100%" stop-color="#0A0D13"/>
+  </linearGradient>
+  <radialGradient id="bd36-glow1" cx="18%" cy="50%" r="58%">
+    <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.24"/>
+    <stop offset="62%" stop-color="#FBBF24" stop-opacity="0.060"/>
+    <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="bd36-glow2" cx="85%" cy="50%" r="52%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.013"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bd36-sheen" x1="0%" y1="0%" x2="45%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.125"/>
+    <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.032"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.004"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.042"/>
+  </linearGradient>
+  <linearGradient id="bd36-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+    <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.17"/>
+    <stop offset="54%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="82%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.36"/>
+  </linearGradient>
+  <linearGradient id="bd36-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.135"/>
+    <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.045"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+  </linearGradient>
+  <linearGradient id="bd36-pill-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.56"/>
+    <stop offset="36%" stop-color="#FFFFFF" stop-opacity="0.13"/>
+    <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+  </linearGradient>
+  <linearGradient id="bd36-mint-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#66EA87" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#30D158" stop-opacity="0.11"/>
+    <stop offset="100%" stop-color="#30D158" stop-opacity="0.16"/>
+  </linearGradient>
+  <linearGradient id="bd36-mint-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BBF7D0" stop-opacity="0.62"/>
+    <stop offset="42%" stop-color="#30D158" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#86EFAC" stop-opacity="0.38"/>
+  </linearGradient>
+  <linearGradient id="bd36-azure-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#7CC4FF" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#0A84FF" stop-opacity="0.10"/>
+    <stop offset="100%" stop-color="#0A84FF" stop-opacity="0.15"/>
+  </linearGradient>
+  <linearGradient id="bd36-azure-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.58"/>
+    <stop offset="45%" stop-color="#0A84FF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.34"/>
+  </linearGradient>
+  <linearGradient id="bd36-wordmark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#E2E8F0"/>
+    <stop offset="100%" stop-color="#F8FAFC"/>
+  </linearGradient>
+  <linearGradient id="bd36-top-glint" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="85%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+</defs><rect x="0.5" y="0.5" width="101" height="29" rx="15.5" fill="#05070B" fill-opacity="0.75"/><rect x="1" y="1" width="100" height="28" rx="15" fill="url(#bd36-bg)"/><rect x="1" y="1" width="100" height="28" rx="15" fill="url(#bd36-glow1)"/><rect x="1" y="1" width="100" height="28" rx="15" fill="url(#bd36-glow2)"/><rect x="1" y="1" width="100" height="28" rx="15" fill="url(#bd36-sheen)"/><rect x="1" y="1" width="100" height="28" rx="15" stroke="url(#bd36-rim)" stroke-width="1.15"/><line x1="21" y1="1.6" x2="81" y2="1.6" stroke="url(#bd36-top-glint)" stroke-width="1"/><circle cx="17" cy="15.0" r="10.2" fill="#FBBF24" fill-opacity="0.16" stroke="url(#bd36-pill-rim)" stroke-width="0.85"/><g transform="translate(10.20,8.20) scale(0.5667)"><path d="M8.571 23.429A.571.571 0 0 1 8 24H2.286a.571.571 0 0 1 0-1.143H8c.316 0 .571.256.571.572zM8 20.57H6.857a.571.571 0 0 0 0 1.143H8a.571.571 0 0 0 0-1.143zm-5.714 1.143H4.57a.571.571 0 0 0 0-1.143H2.286a.571.571 0 0 0 0 1.143zM8 18.286H2.286a.571.571 0 0 0 0 1.143H8a.571.571 0 0 0 0-1.143zM16 16H5.714a.571.571 0 0 0 0 1.143H16A.571.571 0 0 0 16 16zM2.286 17.143h1.143a.571.571 0 0 0 0-1.143H2.286a.571.571 0 0 0 0 1.143zm17.143-3.429H16a.571.571 0 0 0 0 1.143h3.429a.571.571 0 0 0 0-1.143zM9.143 14.857h4.571a.571.571 0 0 0 0-1.143H9.143a.571.571 0 0 0 0 1.143zm-6.857 0h4.571a.571.571 0 0 0 0-1.143H2.286a.571.571 0 0 0 0 1.143zM20.57 11.43H11.43a.571.571 0 0 0 0 1.142h9.142a.571.571 0 0 0 0-1.142zM9.714 12a.571.571 0 0 0-.571-.571H5.714a.571.571 0 0 0 0 1.142h3.429A.571.571 0 0 0 9.714 12zm-7.428.571h1.143a.571.571 0 0 0 0-1.142H2.286a.571.571 0 0 0 0 1.142zm19.428-3.428H16a.571.571 0 0 0 0 1.143h5.714a.571.571 0 0 0 0-1.143zM2.286 10.286H8a.571.571 0 0 0 0-1.143H2.286a.571.571 0 0 0 0 1.143zm13.143-2.857c0 .315.255.571.571.571h5.714a.571.571 0 0 0 0-1.143H16a.571.571 0 0 0-.571.572zm-8.572-.572a.571.571 0 0 0 0 1.143H8a.571.571 0 0 0 0-1.143H6.857zM2.286 8H4.57a.571.571 0 0 0 0-1.143H2.286a.571.571 0 0 0 0 1.143zm16.571-2.857c0 .315.256.571.572.571h1.142a.571.571 0 0 0 0-1.143H19.43a.571.571 0 0 0-.572.572zm-1.143 0a.571.571 0 0 0-.571-.572H12.57a.571.571 0 0 0 0 1.143h4.572a.571.571 0 0 0 .571-.571zm-15.428.571h8a.571.571 0 0 0 0-1.143h-8a.571.571 0 0 0 0 1.143zm5.143-2.857c0 .316.255.572.571.572h11.429a.571.571 0 0 0 0-1.143H8a.571.571 0 0 0-.571.571zm-5.143.572h3.428a.571.571 0 0 0 0-1.143H2.286a.571.571 0 0 0 0 1.143zm0-2.286H16A.571.571 0 0 0 16 0H2.286a.571.571 0 0 0 0 1.143z" fill="#FBBF24" stroke="#FBBF24" stroke-width="0.55"/></g><text x="33.5" y="19.3" class="sans" font-size="12.5" font-weight="580" letter-spacing="-0.01em" fill="#FAFAFA">Prettier</text></svg>

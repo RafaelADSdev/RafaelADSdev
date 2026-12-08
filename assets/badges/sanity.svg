@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="91" height="30" viewBox="0 0 91 30" fill="none"><style>.sans{font-family:'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}.mono{font-family:'Geist Mono', 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}</style><defs>
+  <linearGradient id="bd31-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#131720"/>
+    <stop offset="52%" stop-color="#0D1017"/>
+    <stop offset="100%" stop-color="#0A0D13"/>
+  </linearGradient>
+  <radialGradient id="bd31-glow1" cx="18%" cy="50%" r="58%">
+    <stop offset="0%" stop-color="#F97316" stop-opacity="0.24"/>
+    <stop offset="62%" stop-color="#F97316" stop-opacity="0.060"/>
+    <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="bd31-glow2" cx="85%" cy="50%" r="52%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.013"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bd31-sheen" x1="0%" y1="0%" x2="45%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.125"/>
+    <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.032"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.004"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.042"/>
+  </linearGradient>
+  <linearGradient id="bd31-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+    <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.17"/>
+    <stop offset="54%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="82%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.36"/>
+  </linearGradient>
+  <linearGradient id="bd31-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.135"/>
+    <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.045"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+  </linearGradient>
+  <linearGradient id="bd31-pill-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.56"/>
+    <stop offset="36%" stop-color="#FFFFFF" stop-opacity="0.13"/>
+    <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+  </linearGradient>
+  <linearGradient id="bd31-mint-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#66EA87" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#30D158" stop-opacity="0.11"/>
+    <stop offset="100%" stop-color="#30D158" stop-opacity="0.16"/>
+  </linearGradient>
+  <linearGradient id="bd31-mint-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BBF7D0" stop-opacity="0.62"/>
+    <stop offset="42%" stop-color="#30D158" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#86EFAC" stop-opacity="0.38"/>
+  </linearGradient>
+  <linearGradient id="bd31-azure-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#7CC4FF" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#0A84FF" stop-opacity="0.10"/>
+    <stop offset="100%" stop-color="#0A84FF" stop-opacity="0.15"/>
+  </linearGradient>
+  <linearGradient id="bd31-azure-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.58"/>
+    <stop offset="45%" stop-color="#0A84FF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.34"/>
+  </linearGradient>
+  <linearGradient id="bd31-wordmark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#E2E8F0"/>
+    <stop offset="100%" stop-color="#F8FAFC"/>
+  </linearGradient>
+  <linearGradient id="bd31-top-glint" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="85%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+</defs><rect x="0.5" y="0.5" width="90" height="29" rx="15.5" fill="#05070B" fill-opacity="0.75"/><rect x="1" y="1" width="89" height="28" rx="15" fill="url(#bd31-bg)"/><rect x="1" y="1" width="89" height="28" rx="15" fill="url(#bd31-glow1)"/><rect x="1" y="1" width="89" height="28" rx="15" fill="url(#bd31-glow2)"/><rect x="1" y="1" width="89" height="28" rx="15" fill="url(#bd31-sheen)"/><rect x="1" y="1" width="89" height="28" rx="15" stroke="url(#bd31-rim)" stroke-width="1.15"/><line x1="21" y1="1.6" x2="70" y2="1.6" stroke="url(#bd31-top-glint)" stroke-width="1"/><circle cx="17" cy="15.0" r="10.2" fill="#F97316" fill-opacity="0.16" stroke="url(#bd31-pill-rim)" stroke-width="0.85"/><g transform="translate(10.20,8.20) scale(0.5667)"><path d="m23.327 15.205-.893-1.555-4.321 2.632 4.799-6.11.726-.426-.179-.27.33-.421-1.515-1.261-.693.883-13.992 8.186 5.173-6.221 9.636-5.282-.915-1.769-5.248 2.876 2.584-3.106-1.481-1.305-5.816 6.994-5.777 3.168 4.423-5.847 2.771-1.442-.88-1.789-8.075 4.203L6.186 4.43 4.648 3.198 0 9.349l.072.058.868 1.768 5.153-2.683-4.696 6.207.77.617.458.885 5.425-2.974-5.974 7.185 1.481 1.304.297-.358 14.411-8.459-4.785 6.094.078.065-.007.005.992 1.726 6.364-3.877-2.451 3.954 1.642 1.077L24 15.648z" fill="#F97316"/></g><text x="33.5" y="19.3" class="sans" font-size="12.5" font-weight="580" letter-spacing="-0.01em" fill="#FAFAFA">Sanity</text></svg>

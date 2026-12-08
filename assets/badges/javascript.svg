@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="119" height="30" viewBox="0 0 119 30" fill="none"><style>.sans{font-family:'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}.mono{font-family:'Geist Mono', 'JetBrains Mono', 'SF Mono', 'Cascadia Code', ui-monospace, Menlo, Consolas, monospace;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}</style><defs>
+  <linearGradient id="bd5-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#131720"/>
+    <stop offset="52%" stop-color="#0D1017"/>
+    <stop offset="100%" stop-color="#0A0D13"/>
+  </linearGradient>
+  <radialGradient id="bd5-glow1" cx="18%" cy="50%" r="58%">
+    <stop offset="0%" stop-color="#FACC15" stop-opacity="0.24"/>
+    <stop offset="62%" stop-color="#FACC15" stop-opacity="0.060"/>
+    <stop offset="100%" stop-color="#FACC15" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="bd5-glow2" cx="85%" cy="50%" r="52%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="65%" stop-color="#FFFFFF" stop-opacity="0.013"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bd5-sheen" x1="0%" y1="0%" x2="45%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.125"/>
+    <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.032"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.004"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.042"/>
+  </linearGradient>
+  <linearGradient id="bd5-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+    <stop offset="22%" stop-color="#FFFFFF" stop-opacity="0.17"/>
+    <stop offset="54%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="82%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.36"/>
+  </linearGradient>
+  <linearGradient id="bd5-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.135"/>
+    <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.045"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+  </linearGradient>
+  <linearGradient id="bd5-pill-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.56"/>
+    <stop offset="36%" stop-color="#FFFFFF" stop-opacity="0.13"/>
+    <stop offset="70%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+  </linearGradient>
+  <linearGradient id="bd5-mint-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#66EA87" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#30D158" stop-opacity="0.11"/>
+    <stop offset="100%" stop-color="#30D158" stop-opacity="0.16"/>
+  </linearGradient>
+  <linearGradient id="bd5-mint-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BBF7D0" stop-opacity="0.62"/>
+    <stop offset="42%" stop-color="#30D158" stop-opacity="0.18"/>
+    <stop offset="100%" stop-color="#86EFAC" stop-opacity="0.38"/>
+  </linearGradient>
+  <linearGradient id="bd5-azure-pill" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#7CC4FF" stop-opacity="0.22"/>
+    <stop offset="55%" stop-color="#0A84FF" stop-opacity="0.10"/>
+    <stop offset="100%" stop-color="#0A84FF" stop-opacity="0.15"/>
+  </linearGradient>
+  <linearGradient id="bd5-azure-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0.58"/>
+    <stop offset="45%" stop-color="#0A84FF" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.34"/>
+  </linearGradient>
+  <linearGradient id="bd5-wordmark" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#E2E8F0"/>
+    <stop offset="100%" stop-color="#F8FAFC"/>
+  </linearGradient>
+  <linearGradient id="bd5-top-glint" x1="0%" y1="0%" x2="100%" y2="0%">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+    <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    <stop offset="85%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+</defs><rect x="0.5" y="0.5" width="118" height="29" rx="15.5" fill="#05070B" fill-opacity="0.75"/><rect x="1" y="1" width="117" height="28" rx="15" fill="url(#bd5-bg)"/><rect x="1" y="1" width="117" height="28" rx="15" fill="url(#bd5-glow1)"/><rect x="1" y="1" width="117" height="28" rx="15" fill="url(#bd5-glow2)"/><rect x="1" y="1" width="117" height="28" rx="15" fill="url(#bd5-sheen)"/><rect x="1" y="1" width="117" height="28" rx="15" stroke="url(#bd5-rim)" stroke-width="1.15"/><line x1="21" y1="1.6" x2="98" y2="1.6" stroke="url(#bd5-top-glint)" stroke-width="1"/><circle cx="17" cy="15.0" r="10.2" fill="#FACC15" fill-opacity="0.16" stroke="url(#bd5-pill-rim)" stroke-width="0.85"/><g transform="translate(10.20,8.20) scale(0.5667)"><rect x="9.0" y="10.0" width="13.5" height="12.5" rx="1.0" fill="#11151C"/><path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.585-1.797-1.14-.091-.33-.105-.51-.046-.705.15-.646.915-.84 1.515-.66.39.12.75.42.976.9 1.034-.676 1.034-.676 1.755-1.125-.27-.42-.404-.601-.586-.78-.63-.705-1.469-1.065-2.834-1.034l-.705.089c-.676.165-1.32.525-1.71 1.005-1.14 1.291-.811 3.541.569 4.471 1.365 1.02 3.361 1.244 3.616 2.205.24 1.17-.87 1.545-1.966 1.41-.811-.18-1.26-.586-1.755-1.336l-1.83 1.051c.21.48.45.689.81 1.109 1.74 1.756 6.09 1.666 6.871-1.004.029-.09.24-.705.074-1.65l.046.067zm-8.983-7.245h-2.248c0 1.938-.009 3.864-.009 5.805 0 1.232.063 2.363-.138 2.711-.33.689-1.18.601-1.566.48-.396-.196-.597-.466-.83-.855-.063-.105-.11-.196-.127-.196l-1.825 1.125c.305.63.75 1.172 1.324 1.517.855.51 2.004.675 3.207.405.783-.226 1.458-.691 1.811-1.411.51-.93.402-2.07.397-3.346.012-2.054 0-4.109 0-6.179l.004-.056z" fill="#FACC15"/></g><text x="33.5" y="19.3" class="sans" font-size="12.5" font-weight="580" letter-spacing="-0.01em" fill="#FAFAFA">JavaScript</text></svg>
