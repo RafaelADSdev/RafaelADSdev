@@ -1,7 +1,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/mobile.svg">
-    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 57,90 para 193 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 102. Dados até 18/12/2026." src="./assets/stock-ticker/painel.svg">
+    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 62,10 para 207 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 102. Dados até 18/12/2026." src="./assets/stock-ticker/painel.svg">
   </picture>
 </p>
 
@@ -19,7 +19,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/carteira-mobile.svg">
-    <img width="100%" alt="Carteira de projetos. Commits na branch principal nos últimos 30 dias. Vercuno: 10 commits e 0 estrelas; Prumo: 0 commits e 0 estrelas; Bloco: 0 commits e 0 estrelas; Zelo: 1 commits e 0 estrelas; Cifrio: 0 commits e 0 estrelas; Portfólio: 11 commits e 0 estrelas." src="./assets/stock-ticker/carteira.svg">
+    <img width="100%" alt="Carteira de projetos. Commits na branch principal nos últimos 30 dias. Vercuno: 10 commits e 0 estrelas; Prumo: 0 commits e 0 estrelas; Bloco: 0 commits e 0 estrelas; Zelo: 1 commits e 0 estrelas; Cifrio: 0 commits e 0 estrelas; Portfólio: 8 commits e 0 estrelas." src="./assets/stock-ticker/carteira.svg">
   </picture>
 </p>
 
@@ -28,14 +28,14 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/linguagens-mobile.svg">
-    <img width="100%" alt="Linguagens nos repositórios públicos (sem forks). TypeScript 63,93%, JavaScript 14,16%, Rust 9,71%, CSS 3,74%, Swift 2,41%." src="./assets/stock-ticker/linguagens.svg">
+    <img width="100%" alt="Linguagens nos repositórios públicos (sem forks). TypeScript 63,74%, JavaScript 14,32%, Rust 9,68%, CSS 3,82%, Swift 2,40%." src="./assets/stock-ticker/linguagens.svg">
   </picture>
 </p>
 
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/volume-mobile.svg">
-    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 1 dia, melhor sequência de 7 dias no período e 558 contribuições no ano. Dados até 18/12/2026." src="./assets/stock-ticker/volume.svg">
+    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 2 dias, melhor sequência de 7 dias no período e 572 contribuições no ano. Dados até 18/12/2026." src="./assets/stock-ticker/volume.svg">
   </picture>
 </p>
 
