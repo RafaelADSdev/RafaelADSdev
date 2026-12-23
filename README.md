@@ -10,7 +10,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/perfil-mobile.svg">
-    <img width="100%" alt="Perfil de Rafael Arcanjo, desenvolvedor web e mobile de Recife, PE. 23 seguidores, 45 repositórios públicos, 0 estrelas." src="./assets/stock-ticker/perfil.svg">
+    <img width="100%" alt="Perfil de Rafael Arcanjo, desenvolvedor web e mobile de Recife, PE. 22 seguidores, 45 repositórios públicos, 0 estrelas." src="./assets/stock-ticker/perfil.svg">
   </picture>
 </p>
 
