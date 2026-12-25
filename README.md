@@ -19,7 +19,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/carteira-mobile.svg">
-    <img width="100%" alt="Carteira de projetos. Commits na branch principal nos últimos 30 dias. Vercuno: 10 commits e 0 estrelas; Prumo: 0 commits e 0 estrelas; Bloco: 0 commits e 0 estrelas; Zelo: 0 commits e 0 estrelas; Cifrio: 0 commits e 0 estrelas; Portfólio: 8 commits e 0 estrelas." src="./assets/stock-ticker/carteira.svg">
+    <img width="100%" alt="Carteira de projetos. Commits na branch principal nos últimos 30 dias. Vercuno: 6 commits e 0 estrelas; Prumo: 0 commits e 0 estrelas; Bloco: 0 commits e 0 estrelas; Zelo: 0 commits e 0 estrelas; Cifrio: 0 commits e 0 estrelas; Portfólio: 8 commits e 0 estrelas." src="./assets/stock-ticker/carteira.svg">
   </picture>
 </p>
 
