@@ -1,7 +1,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/mobile.svg">
-    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 45,00 para 150 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 154. Dados até 29/12/2026." src="./assets/stock-ticker/painel.svg">
+    <img width="100%" alt="$RAFAE. Gráfico de velas das últimas 26 semanas. Cotação visual de US$ 46,80 para 156 contribuições nos últimos 30 dias. Há quatro semanas, o total em 30 dias era de 154. Dados até 29/12/2026." src="./assets/stock-ticker/painel.svg">
   </picture>
 </p>
 
@@ -10,7 +10,7 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/perfil-mobile.svg">
-    <img width="100%" alt="Perfil de Rafael Arcanjo, desenvolvedor web e mobile de Recife, PE. 22 seguidores, 47 repositórios públicos, 0 estrelas." src="./assets/stock-ticker/perfil.svg">
+    <img width="100%" alt="Perfil de Rafael Arcanjo, desenvolvedor web e mobile de Recife, PE. 22 seguidores, 48 repositórios públicos, 0 estrelas." src="./assets/stock-ticker/perfil.svg">
   </picture>
 </p>
 
@@ -28,14 +28,14 @@
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/linguagens-mobile.svg">
-    <img width="100%" alt="Linguagens nos repositórios públicos (sem forks). TypeScript 63,27%, JavaScript 13,45%, Rust 7,60%, Kotlin 3,73%, CSS 3,20%." src="./assets/stock-ticker/linguagens.svg">
+    <img width="100%" alt="Linguagens nos repositórios públicos (sem forks). TypeScript 63,22%, JavaScript 13,42%, Rust 7,55%, Kotlin 3,81%, CSS 3,28%." src="./assets/stock-ticker/linguagens.svg">
   </picture>
 </p>
 
 <p>
   <picture>
     <source media="(max-width: 640px)" srcset="./assets/stock-ticker/volume-mobile.svg">
-    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 2 dias, melhor sequência de 7 dias no período e 608 contribuições no ano. Dados até 29/12/2026." src="./assets/stock-ticker/volume.svg">
+    <img width="100%" alt="Mapa de contribuições das últimas 26 semanas. Sequência atual de 3 dias, melhor sequência de 7 dias no período e 614 contribuições no ano. Dados até 29/12/2026." src="./assets/stock-ticker/volume.svg">
   </picture>
 </p>
 
